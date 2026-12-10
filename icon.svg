@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc3e2"/>
+      <stop offset="0.62" stop-color="#f0bd8f"/>
+      <stop offset="1" stop-color="#e7a07e"/>
+    </linearGradient>
+    <radialGradient id="beam" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff1a8" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffc93c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <rect x="236" y="40" width="40" height="300" fill="#ffd25a" opacity="0.45"/>
+  <circle cx="256" cy="120" r="70" fill="url(#beam)"/>
+  <g fill="#1f5a47">
+    <path d="M0 400 L60 300 L120 400 Z"/><path d="M70 410 L140 280 L210 410 Z"/>
+    <path d="M300 410 L372 270 L444 410 Z"/><path d="M400 400 L462 300 L512 380 L512 400 Z"/>
+  </g>
+  <path d="M0 390 Q256 350 512 390 L512 400 Q512 512 400 512 L112 512 Q0 512 0 400 Z" fill="#163d31"/>
+  <g transform="translate(256 250)">
+    <path d="M-12 -6 C-70 -60 -150 -50 -200 -10 C-160 -14 -150 6 -176 22 C-130 14 -120 34 -140 48 C-90 30 -50 30 -12 14 Z" fill="#ffc078"/>
+    <path d="M12 -6 C70 -60 150 -50 200 -10 C160 -14 150 6 176 22 C130 14 120 34 140 48 C90 30 50 30 12 14 Z" fill="#ffc078"/>
+    <path d="M-12 -4 C-50 -40 -100 -40 -130 -18 C-90 -16 -60 0 -12 10 Z" fill="#e8693a"/>
+    <path d="M12 -4 C50 -40 100 -40 130 -18 C90 -16 60 0 12 10 Z" fill="#e8693a"/>
+    <ellipse cx="0" cy="18" rx="20" ry="46" fill="#26384c"/>
+    <circle cx="0" cy="-34" r="22" fill="#e8693a"/>
+    <rect x="-14" y="-34" width="28" height="9" rx="4" fill="#10202c"/>
+    <rect x="-16" y="56" width="12" height="30" rx="5" fill="#26384c"/>
+    <rect x="4" y="56" width="12" height="30" rx="5" fill="#26384c"/>
+  </g>
+</svg>

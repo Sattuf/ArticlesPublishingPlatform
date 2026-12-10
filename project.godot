@@ -1,0 +1,46 @@
+; ملف إعدادات مشروع Godot. افتحه من محرّر Godot (Project > Project Settings) بدل تعديله يدوياً.
+
+config_version=5
+
+[application]
+
+config/name="طائر الغابة"
+config/description="لعبة طيران فوق الغابة بحثاً عن القرية"
+run/main_scene="res://scenes/main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="forest_flyer"
+config/features=PackedStringArray("4.8", "Mobile")
+config/quit_on_go_back=false
+run/max_fps=60
+boot_splash/bg_color=Color(0.047, 0.149, 0.129, 1)
+boot_splash/image="res://assets/splash.png"
+boot_splash/stretch_mode=0
+config/icon="res://icon.svg"
+
+[autoload]
+
+SaveData="*res://src/autoload/save_data.gd"
+Sfx="*res://src/autoload/sfx.gd"
+Game="*res://src/autoload/game.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=405
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+environment/defaults/default_clear_color=Color(0.047, 0.149, 0.129, 1)

@@ -1,0 +1,13 @@
+# ملفات يصنعها Godot تلقائياً (لا تُرفع)
+.godot/
+*.tmp
+# مخرجات البناء
+build/
+android/build/
+*.apk
+*.aab
+*.idsig
+# مفاتيح التوقيع: لا ترفعها أبداً إلى GitHub
+*.keystore
+*.jks
+export_credentials.cfg
