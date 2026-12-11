@@ -39,8 +39,8 @@ func configure_level(L: LevelDef) -> void:
 func terrain() -> Dictionary:
 	return {
 		"tall": [
-			Terrain.spec(Terrain.mesa(), 0.45, Vector2(12, 30), Vector2(4.0, 7.5), Terrain.Hit.COLUMN, "rock"),
-			Terrain.spec(Terrain.spire(), 0.55, Vector2(16, 34), Vector2(1.6, 2.8), Terrain.Hit.COLUMN, "rock"),
+			Terrain.spec(Terrain.mesa(), 0.45, Vector2(10, 26), Vector2(4.0, 7.0), Terrain.Hit.COLUMN, "rock"),
+			Terrain.spec(Terrain.spire(), 0.55, Vector2(14, 29), Vector2(1.6, 2.6), Terrain.Hit.COLUMN, "rock"),
 		],
 		"decor": [
 			Terrain.spec(Terrain.cactus(), 0.5, Vector2(1.6, 3.4), Vector2(0.6, 0.8), Terrain.Hit.NONE, "none", false),

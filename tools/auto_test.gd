@@ -164,8 +164,17 @@ func _autopilot() -> void:
 			tgt_y = sp.y - 12.0 if world.pos.y < sp.y else sp.y + 10.0
 	if world.rescue_hot():
 		world.rescue()
-	world.in_x = clampf(ang * 2.5, -1.0, 1.0)
-	world.in_y = clampf((tgt_y - world.pos.y) / 6.0, -1.0, 1.0)
+	world.in_x = _drag_for(clampf(ang * 2.5, -1.0, 1.0))
+	world.in_y = _drag_for(clampf((tgt_y - world.pos.y) / 6.0, -1.0, 1.0))
+
+
+## مثل لاعب حقيقي: يسحب أبعد قليلاً ليحصل على الالتفاف الذي يريده (عكس منحنى التحكم).
+func _drag_for(want: float) -> float:
+	var y := absf(want)
+	if y < 0.001:
+		return 0.0
+	var v := (-0.35 + sqrt(0.1225 + 2.6 * y)) / 1.3
+	return signf(want) * minf(1.0, GameWorld.DEAD_ZONE + v * (1.0 - GameWorld.DEAD_ZONE))
 
 
 func _on_finish(r: Dictionary) -> void:
