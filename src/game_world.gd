@@ -61,6 +61,7 @@ var growl_cd := 0.0
 var fall_t := 0.0
 var ceiling := 58.0
 var village_dist := 0.0
+var _near_cheered := false   ## هتاف "يلا!" عند الاقتراب من القرية مرة واحدة
 var start_dist := 1.0
 var fall_point := Vector3.ZERO
 var rescues := 0
@@ -211,6 +212,7 @@ func start_level(w: int, l: int) -> void:
 	spawned = Orbs.GROUPS * Orbs.PER
 	start_dist = Vector2(village_pos.x, village_pos.z).length()
 	village_dist = start_dist
+	_near_cheered = false
 	_cam_pos = Vector3(0, START_Y + 2.4, CAM_BACK)
 	state = State.PLAY
 	Game.start_monitoring()
@@ -219,6 +221,7 @@ func start_level(w: int, l: int) -> void:
 		add_child(hazard)
 	_end_touch()
 	_apply_view()
+	Sfx.voice("go", 1.0, true)
 
 
 func _prepare_world() -> void:
@@ -286,6 +289,7 @@ func rescue() -> void:
 	_rescue_fx.emitting = true
 	popup.emit(tr("POP_RESCUE"), UiKit.CYAN)
 	Sfx.play("rescue")
+	Sfx.voice("comeon", 1.0, true)
 	Game.vibrate(120, 0.9)
 
 
@@ -411,6 +415,7 @@ func _update_play(dt: float) -> void:
 		vy = 12.0
 		_damage(15.0, tr("POP_BITE"), UiKit.PURPLE, 1.0)
 		Sfx.play("bite")
+		Sfx.voice("oh", 0.4)
 		Game.vibrate(90, 0.8)
 	if hit_cd <= 0.0 and forest.hit(pos):
 		hit_cd = 0.9
@@ -418,10 +423,14 @@ func _update_play(dt: float) -> void:
 		yaw += (randf() - 0.5) * 0.6
 		vy = maxf(vy, 4.0)
 		Sfx.play("tree")
+		Sfx.voice("oh", 0.3)
 		Game.vibrate(50, 0.6)
 	orbs.update_play()
 	storms.update_play(self)
 	village_dist = Vector2(village_pos.x - pos.x, village_pos.z - pos.z).length()
+	if not _near_cheered and progress() > 0.8:
+		_near_cheered = true
+		Sfx.voice("comeon", 1.0, true)
 	if village_dist < WIN_RADIUS:
 		_finish(true)
 
@@ -455,6 +464,7 @@ func on_orb(kind: int) -> void:
 		SaveData.save_game()
 		popup.emit(tr("POP_CHARGE"), UiKit.GREEN)
 		Sfx.play("crystal")
+		Sfx.voice("nice", 0.6)
 		Game.vibrate(30, 0.4)
 		return
 	var gold := kind == Orbs.GOLD
@@ -467,8 +477,13 @@ func on_orb(kind: int) -> void:
 	popup.emit("+%d" % pts, Color("#ffe066") if gold else Color.WHITE)
 	if gold:
 		Sfx.play("gold")
+		Sfx.voice("wow", 0.35)
 	else:
 		Sfx.play("orb", combo)
+	if combo == 5:
+		Sfx.voice("great")
+	elif combo >= 10 and combo % 5 == 0:
+		Sfx.voice(["wow", "excellent", "great"].pick_random())
 
 
 func on_bat() -> void:
@@ -476,7 +491,8 @@ func on_bat() -> void:
 		return
 	hit_cd = 0.6
 	_damage(10.0, tr("POP_BAT"), UiKit.RED, 0.8)
-	Sfx.play("grab")
+	Sfx.play("squeak")
+	Sfx.voice("oh", 0.25)
 	Game.vibrate(70, 0.7)
 
 
@@ -551,6 +567,7 @@ func _start_fall() -> void:
 	_apply_view()
 	monsters.surround(self)
 	Sfx.play("fall")
+	Sfx.voice("oh", 1.0, true)
 	Game.vibrate(400, 1.0)
 	popup.emit(tr("POP_FELL"), UiKit.PURPLE)
 
@@ -591,6 +608,11 @@ func _finish(ok: bool) -> void:
 	SaveData.save_game()
 	var gifts := Skins.newly_unlocked(before, SaveData.total_stars())
 	Sfx.play("win" if ok else "lose")
+	if ok:
+		Sfx.voice("wow" if stars == 3 else "excellent", 1.0, true)
+	else:
+		# ضحكة خفيفة بعد "واه واه واااه" الكوميدية.
+		get_tree().create_timer(1.7, true, false, true).timeout.connect(Sfx.voice.bind("laugh", 0.7, true))
 	Game.vibrate(60 if ok else 200, 0.7)
 	level_finished.emit({
 		"ok": ok, "stars": stars, "score": score, "got": got, "new_best": new_best,

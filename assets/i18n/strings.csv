@@ -118,7 +118,11 @@ SET_FPS,Frame rate,معدّل الإطارات
 SET_FPS_HINT,120 fps needs a phone with a fast screen and uses more battery.,120 إطاراً تحتاج شاشة سريعة وتستهلك بطارية أكثر.
 SET_ADAPTIVE,Auto quality,جودة تلقائية
 SET_SOUND,Sound,الأصوات
-SET_MUSIC,Music,الموسيقى
+SET_MUSIC,Background vocals,الخلفية الصوتية
+MUSIC_VOCAL,Vocal aahs,آهات
+MUSIC_MELODY,Melody,لحن
+SET_VOICES,Cheers,الهتافات
+SET_VOICES_HINT,"Short voices like ""Go go!"" when you do well.","أصوات قصيرة مثل ""يلا يلا!"" عندما تُحسن اللعب."
 SET_VIBRATION,Vibration,الاهتزاز
 SET_LANGUAGE,Language,اللغة
 SET_RESTORE,Restore purchases,استرجاع المشتريات

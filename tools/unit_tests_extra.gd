@@ -52,6 +52,17 @@ func run(u: Node) -> void:
 	u.check(skin_missing.is_empty(), "skin names translated")
 	TranslationServer.set_locale("ar")
 	u.check(TranslationServer.translate("PLAY") == "العب", "Arabic translation loads")
+
+	# الأصوات: كل الهتافات موجودة باللغتين، والآهات تُحمَّل وتتكرر.
+	var no_voice := []
+	for lang in ["en", "ar"]:
+		for v in Sfx.VOICES:
+			if not ResourceLoader.exists("res://assets/voice/%s/%s.ogg" % [lang, v]):
+				no_voice.append(lang + "/" + v)
+	u.check(no_voice.is_empty(), "every cheer exists in both languages %s" % str(no_voice))
+	var nasheed: AudioStream = load(Sfx.NASHEED)
+	u.check(nasheed is AudioStreamOggVorbis and nasheed.get_length() > 30.0, "vocal background loads")
+	u.check(SaveData._defaults().settings.voices == true and SaveData._defaults().settings.music_style == 0, "cheers on and vocals by default")
 	TranslationServer.set_locale(Game.language())
 
 

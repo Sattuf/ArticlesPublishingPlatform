@@ -38,6 +38,7 @@ func setup(w: GameWorld) -> void:
 	SaveData.changed.connect(func(): world.flyer.set_skin(int(SaveData.data.skin)))
 	Store.purchase_done.connect(func(_id, n):
 		Sfx.play("buy")
+		Sfx.voice("nice", 1.0, true)
 		Game.vibrate(80, 0.6)
 		toast(tr("STORE_THANKS") % n, UiKit.CYAN, "bolt")
 		_refresh_visible())

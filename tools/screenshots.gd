@@ -94,6 +94,10 @@ func _run() -> void:
 	main.ui.show_settings()
 	await _wait(0.4)
 	await _snap("07_settings")
+	for sc in main.ui.find_children("*", "ScrollContainer", true, false):
+		(sc as ScrollContainer).scroll_vertical = 100000
+	await _wait(0.3)
+	await _snap("07b_settings_sound")
 
 	main._start(0, 0)
 	await _fly(1.8, 0.3, 0.6)

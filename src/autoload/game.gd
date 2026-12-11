@@ -75,7 +75,8 @@ func apply_settings() -> void:
 	vp.msaa_3d = q.msaa
 	var fps := int(SaveData.setting("fps"))
 	Engine.max_fps = fps if fps in FPS_OPTIONS else 60
-	Sfx.set_enabled(bool(SaveData.setting("sound")), bool(SaveData.setting("music")))
+	Sfx.set_enabled(bool(SaveData.setting("sound")), bool(SaveData.setting("music")),
+		bool(SaveData.setting("voices")), int(SaveData.setting("music_style")))
 	settings_changed.emit()
 
 
