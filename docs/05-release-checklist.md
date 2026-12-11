@@ -27,6 +27,13 @@
 - [ ] Play Console → app → *Play App Signing* on (Google keeps the app key; our key is only the upload key)
 - [ ] A release build without the billing plugin shows the store as unavailable (never the test store)
 
+## Build on GitHub Actions
+
+`.github/workflows/android-release.yml` builds the signed AAB on every push to `main` (and on tags `v*`, which also make a GitHub release).
+It installs Godot, the export templates, the Android SDK and the billing plugin, runs the unit tests, then exports and verifies the signature.
+Needs three repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`.
+Download the AAB from the run's *Artifacts*.
+
 ## Refunds (what Google allows)
 
 - Players can ask Google for a refund in the first 48 hours; Google decides and the developer cannot turn this off.

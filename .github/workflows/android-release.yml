@@ -1,0 +1,139 @@
+# يبني ملف AAB موقّعاً جاهزاً للرفع على Google Play.
+# المفاتيح تُقرأ من أسرار المستودع (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64  ملف forestflyer-upload.jks بصيغة base64
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS        (upload)
+name: Android release (AAB)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      godot_version:
+        description: Godot version (e.g. 4.8 or 4.8.1)
+        default: '4.8'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: ${{ github.event.inputs.godot_version || '4.8' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Install Godot and export templates
+        run: |
+          V="$GODOT_VERSION"
+          BASE="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          mkdir -p ~/godot-dl && cd ~/godot-dl
+          [ -f godot.zip ] || curl -fL -o godot.zip "$BASE/Godot_v${V}-stable_linux.x86_64.zip"
+          [ -f templates.tpz ] || curl -fL -o templates.tpz "$BASE/Godot_v${V}-stable_export_templates.tpz"
+          unzip -oq godot.zip -d bin
+          sudo install -m 755 bin/Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+          T=~/.local/share/godot/export_templates/${V}.stable
+          mkdir -p "$T" && unzip -oq templates.tpz -d tpl && cp -r tpl/templates/* "$T/"
+          godot --version
+
+      - name: Editor settings (Android SDK and Java paths)
+        run: |
+          MM=$(echo "$GODOT_VERSION" | cut -d. -f1-2)
+          mkdir -p ~/.config/godot
+          for f in editor_settings-4.tres "editor_settings-${MM}.tres"; do
+            cat > ~/.config/godot/$f <<EOS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOS
+          done
+
+      - name: Google Play Billing plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/billing && cd /tmp/billing
+          gh release download --repo godot-sdk-integrations/godot-google-play-billing --pattern '*.zip'
+          for z in *.zip; do unzip -oq "$z"; done
+          SRC=$(dirname "$(find . -path '*addons/GodotGooglePlayBilling/plugin.cfg' | head -1)")
+          test -n "$SRC" && test "$SRC" != "."
+          mkdir -p "$GITHUB_WORKSPACE/addons"
+          cp -r "$SRC" "$GITHUB_WORKSPACE/addons/GodotGooglePlayBilling"
+          test -f "$GITHUB_WORKSPACE/addons/GodotGooglePlayBilling/BillingClient.gd"
+          cd "$GITHUB_WORKSPACE"
+          printf '\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg")\n' >> project.godot
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Unit tests
+        run: timeout 300 godot --headless --path . res://scenes/main.tscn -- --unit
+
+      - name: Keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Export signed AAB
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/upload.jks
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p build
+          godot --headless --path . --install-android-build-template --export-release "Android" build/ForestFlyer.aab
+          test -s build/ForestFlyer.aab
+
+      - name: Verify signature
+        run: |
+          jarsigner -verify build/ForestFlyer.aab | tail -1
+          keytool -printcert -jarfile build/ForestFlyer.aab | grep -E "Owner|SHA256"
+          V=$(grep -oP 'version/name="\K[^"]+' export_presets.cfg)
+          C=$(grep -oP 'version/code=\K[0-9]+' export_presets.cfg)
+          echo "AAB_NAME=ForestFlyer-${V}-code${C}" >> "$GITHUB_ENV"
+          rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.AAB_NAME }}
+          path: build/ForestFlyer.aab
+          retention-days: 30
+
+      - name: GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/ForestFlyer.aab "build/${AAB_NAME}.aab"
+          gh release create "$GITHUB_REF_NAME" "build/${AAB_NAME}.aab" --title "$GITHUB_REF_NAME" --notes "Signed AAB for Google Play"
