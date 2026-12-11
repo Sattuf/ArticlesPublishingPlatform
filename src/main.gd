@@ -14,6 +14,7 @@ func _ready() -> void:
 	ui.setup(world)
 
 	ui.level_chosen.connect(_start)
+	ui.preview.connect(func(w: int, l: int): world.enter_menu(w, l))
 	ui.next_pressed.connect(func(): _start(world.world_index, world.level_index + 1))
 	ui.retry_pressed.connect(func(): _start(world.world_index, world.level_index))
 	ui.menu_pressed.connect(_to_menu)
@@ -65,18 +66,11 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			_pause()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			# زر الرجوع: أثناء اللعب = إيقاف، في الإيقاف = متابعة، في القائمة = خروج.
-			if world == null:
+			# زر الرجوع: يغلق الطبقة المفتوحة أولاً، أثناء اللعب = إيقاف، في الرئيسية = خروج.
+			if world == null or ui.back():
 				return
 			match world.state:
 				GameWorld.State.PLAY:
 					_pause()
-				GameWorld.State.PAUSE:
-					_resume()
-				GameWorld.State.END:
-					_to_menu()
 				GameWorld.State.MENU:
-					if ui.overlay_open():
-						_to_menu()
-					else:
-						get_tree().quit()
+					get_tree().quit()

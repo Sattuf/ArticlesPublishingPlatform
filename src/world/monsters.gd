@@ -40,7 +40,7 @@ func build(world: WorldDef) -> void:
 		list.append({"node": root, "body": body, "arms": arms, "on": false, "leave": false,
 			"x": 0.0, "z": 0.0, "y": 0.0, "jump": 0.0, "ph": randf() * TAU})
 	for i in 4:
-		var d := Mats.burst(14, Color("#6b5a40"), 1.2, 4.0, 0.9)
+		var d := Mats.burst(14, world.dust, 1.2, 4.0, 0.9)
 		d.gravity = Vector3(0, -6, 0)
 		d.spread = 50.0
 		add_child(d)
@@ -51,7 +51,7 @@ func _body_mesh(w: WorldDef) -> ArrayMesh:
 	var k := MeshKit.new()
 	var body := w.monster_body
 	var belly := w.monster_belly
-	var eye := Color("#ffe14d", 0.0)
+	var eye := Color(w.monster_eye, 0.0)
 	var dark := Color("#14060f")
 	var horn := Color("#e8dcc0")
 	k.add(MeshKit.sphere(1.1, 10, 7), MeshKit.xf(Vector3(0, 1.4, 0), Vector3.ZERO, Vector3(1, 1.2, 1)), body)

@@ -13,6 +13,13 @@ const PANEL := Color(0.035, 0.118, 0.102, 0.9)
 const LINE := Color(1.0, 0.97, 0.9, 0.16)
 const DARK := Color("#2a1d00")
 const NODE := Color("#1f5a47")
+const GATE := Color("#ff8a3c")
+const SUB := Color(1.0, 0.97, 0.9, 0.78)   ## نص ثانوي
+
+# مقاسات ثابتة لكل الشاشات (شبكة 8 بكسل)
+const PAD := 24
+const GAP := 16
+const TOUCH := 88   ## أصغر زر يُلمس براحة
 
 
 static func box(color: Color, radius := 28, border := 0, border_color := LINE, pad := 0) -> StyleBoxFlat:
@@ -45,7 +52,7 @@ static func label(text: String, size := 28, color := INK, bold := false, wrap :=
 static func button(text: String, ghost := false, size := 32) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 92)
+	b.custom_minimum_size = Vector2(0, TOUCH + 4)
 	b.focus_mode = Control.FOCUS_NONE
 	if ghost:
 		b.theme_type_variation = &"GhostButton"
@@ -101,3 +108,165 @@ static func row(sep := 16) -> HBoxContainer:
 
 static func stars_text(n: int, total := 3) -> String:
 	return "★".repeat(n) + "☆".repeat(maxi(0, total - n))
+
+
+## أيقونة مرسومة.
+static func icon(name: String, px := 40.0, color := INK) -> Icon:
+	var i := Icon.new(name, px, color)
+	i.mirror = name == "back" and Game.is_rtl()
+	return i
+
+
+## زر دائري صغير بأيقونة (إيقاف، إعدادات، رجوع...).
+static func icon_button(name: String, px := TOUCH, color := INK) -> Button:
+	var b := Button.new()
+	b.theme_type_variation = &"PillButton"
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(px, px)
+	var ic := icon(name, px * 0.46, color)
+	ic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	b.add_child(ic)
+	b.pressed.connect(func(): Sfx.play("click"))
+	return b
+
+
+## زر كبير بأيقونة ونص.
+static func big_button(text: String, icon_name := "", ghost := false, size := 34) -> Button:
+	var b := button(text, ghost, size)
+	b.custom_minimum_size.y = 100
+	if icon_name != "":
+		b.icon = null
+		var h := HBoxContainer.new()
+		h.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_theme_constant_override("separation", 12)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		h.add_child(icon(icon_name, size * 1.05, INK if ghost else DARK))
+		var l := label(text, size, INK if ghost else DARK, true)
+		h.add_child(l)
+		b.text = ""
+		b.add_child(h)
+	b.pressed.connect(func(): Sfx.play("click"))
+	return b
+
+
+## شريحة صغيرة: أيقونة + رقم (النجوم، الشحنات). ترجع اللوحة، والنص في meta "label".
+static func chip(icon_name: String, text: String, color: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	var st := box(PANEL, 30, 2, LINE, 8)
+	st.content_margin_left = 16
+	st.content_margin_right = 20
+	p.add_theme_stylebox_override("panel", st)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.add_child(icon(icon_name, 34, color))
+	var l := label(text, 30, INK, true)
+	h.add_child(l)
+	p.add_child(h)
+	p.set_meta("label", l)
+	return p
+
+
+static func spacer(h := 16.0, w := 0.0) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(w, h)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+static func expand() -> Control:
+	var c := Control.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+## نص يبدأ من بداية السطر (يمين في العربية، يسار في الإنجليزية).
+static func start_label(text: String, size := 28, color := INK, bold := false, wrap := false) -> Label:
+	var l := label(text, size, color, bold, wrap)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return l
+
+
+## شاشة كاملة بعنوان وزر رجوع ومحتوى قابل للتمرير. ترجع المحتوى (VBoxContainer).
+static func screen(parent: Control, title: String, on_back: Callable, extra: Control = null) -> VBoxContainer:
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.086, 0.075, 0.72)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(bg)
+	var outer := VBoxContainer.new()
+	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outer.add_theme_constant_override("separation", 8)
+	parent.add_child(outer)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", GAP)
+	var m := MarginContainer.new()
+	for side in ["margin_left", "margin_right"]:
+		m.add_theme_constant_override(side, PAD)
+	m.add_theme_constant_override("margin_top", 16)
+	m.add_child(head)
+	outer.add_child(m)
+	var back := icon_button("back")
+	back.pressed.connect(on_back)
+	head.add_child(back)
+	var t := start_label(title, 46, GOLD, true)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	if extra:
+		head.add_child(extra)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var cm := MarginContainer.new()
+	cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["margin_left", "margin_right"]:
+		cm.add_theme_constant_override(side, PAD)
+	cm.add_theme_constant_override("margin_bottom", 32)
+	scroll.add_child(cm)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 20)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cm.add_child(v)
+	return v
+
+
+## رسالة قصيرة تظهر أعلى الشاشة ثم تختفي.
+static func toast(parent: Control, text: String, color := INK, icon_name := "") -> void:
+	var p := PanelContainer.new()
+	var st := box(Color(0.02, 0.09, 0.08, 0.95), 34, 2, Color(color, 0.6), 14)
+	st.content_margin_left = 26
+	st.content_margin_right = 26
+	p.add_theme_stylebox_override("panel", st)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	if icon_name != "":
+		h.add_child(icon(icon_name, 34, color))
+	var l := label(text, 28, color, true, true)
+	l.custom_minimum_size.x = 0
+	h.add_child(l)
+	p.add_child(h)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	cc.offset_top = 130
+	cc.offset_left = PAD
+	cc.offset_right = -PAD
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cc.add_child(p)
+	cc.z_index = 50
+	parent.add_child(cc)
+	cc.modulate.a = 0.0
+	var tw := cc.create_tween()
+	tw.tween_property(cc, "modulate:a", 1.0, 0.18)
+	tw.tween_interval(2.2)
+	tw.tween_property(cc, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(cc.queue_free)
+
+
+## لوحة داخلية خفيفة (صندوق داخل بطاقة).
+static func inset(color := Color(1, 1, 1, 0.06), pad := 16, radius := 24, border := 0, border_color := LINE) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(color, radius, border, border_color, pad))
+	return p

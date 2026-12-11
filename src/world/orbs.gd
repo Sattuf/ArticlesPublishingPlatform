@@ -98,8 +98,8 @@ func place_group(os: Array, dmin: float) -> void:
 		0: y0 = 31.0 + randf() * 22.0
 		1: y0 = 9.0 + randf() * 12.0
 		_: y0 = 2.5 + randf() * 2.4
-	var gk := 2 if randf() < 0.22 else -1
-	var ck := 4 if randf() < 0.07 else -1
+	var gk := 2 if randf() < _gold_chance() else -1
+	var ck := 4 if randf() < _crystal_chance() else -1
 	var cv := (randf() - 0.5) * 0.5
 	for k in PER:
 		var o: Dictionary = os[k]
@@ -176,3 +176,11 @@ func animate(t: float, dt: float) -> void:
 			core.scale = Vector3.ONE * (1.25 + 0.18 * sin(t * 5.0 + o.phase))
 			if o.kind == CRYSTAL:
 				core.rotate_y(dt * 2.0)
+
+
+func _gold_chance() -> float:
+	return runner.cfg.gold_chance if runner and runner.cfg else 0.22
+
+
+func _crystal_chance() -> float:
+	return runner.cfg.crystal_chance if runner and runner.cfg else 0.07

@@ -84,6 +84,16 @@ func play(sound: String, arg := 0) -> void:
 			tone(1320.0, 0.5, Wave.SINE, 0.18, 0.28)
 		"lose": tone(200.0, 0.5, Wave.TRIANGLE, 0.3)
 		"click": tone(1100.0, 0.05, Wave.SINE, 0.12)
+		"wind":
+			tone(180.0, 1.2, Wave.TRIANGLE, 0.08)
+			tone(240.0, 1.0, Wave.TRIANGLE, 0.06, 0.3)
+		"bat":
+			tone(1800.0, 0.06, Wave.SQUARE, 0.06)
+			tone(2100.0, 0.06, Wave.SQUARE, 0.06, 0.08)
+		"buy":
+			tone(784.0, 0.15)
+			tone(1046.0, 0.2, Wave.SINE, 0.22, 0.1)
+			tone(1568.0, 0.35, Wave.SINE, 0.2, 0.2)
 
 
 func tone(freq: float, dur: float, wave := Wave.SINE, vol := 0.25, delay := 0.0) -> void:

@@ -1,17 +1,22 @@
 extends Node
-## إعدادات عامة يحتاجها كل جزء: الخط العربي، الثيم (شكل الأزرار واللوحات)، الجودة، والاهتزاز.
+## إعدادات عامة يحتاجها كل جزء: الخط، الثيم (شكل الأزرار واللوحات)، الجودة، اللغة، الإطارات، والاهتزاز.
 
 signal settings_changed
+signal language_changed
+signal quality_lowered   ## الجودة التلقائية خفّضت الرسوم لأن الجوال بطيء
 
 ## مستويات جودة الرسوم. "متوسطة" هي الافتراضية وتناسب أغلب الجوالات المتوسطة.
 const QUALITY := [
-	{"name": "منخفضة", "scale": 0.7, "msaa": Viewport.MSAA_DISABLED, "shadows": false, "glow": false,
+	{"name": "Q_LOW", "scale": 0.7, "msaa": Viewport.MSAA_DISABLED, "shadows": false, "glow": false,
 		"trees": 300, "bushes": 80, "halos": false, "particles": 0.4},
-	{"name": "متوسطة", "scale": 0.85, "msaa": Viewport.MSAA_DISABLED, "shadows": true, "glow": true,
+	{"name": "Q_MED", "scale": 0.85, "msaa": Viewport.MSAA_DISABLED, "shadows": true, "glow": true,
 		"trees": 440, "bushes": 150, "halos": true, "particles": 0.7},
-	{"name": "عالية", "scale": 1.0, "msaa": Viewport.MSAA_2X, "shadows": true, "glow": true,
+	{"name": "Q_HIGH", "scale": 1.0, "msaa": Viewport.MSAA_2X, "shadows": true, "glow": true,
 		"trees": 560, "bushes": 220, "halos": true, "particles": 1.0},
 ]
+
+const LANGUAGES := ["en", "ar"]
+const FPS_OPTIONS := [60, 120]
 
 var font: FontVariation
 var font_bold: FontVariation
@@ -25,7 +30,31 @@ func _ready() -> void:
 	font_bold = _weight(base, 800)
 	theme = _make_theme()
 	get_tree().root.theme = theme
+	TranslationServer.set_locale(language())
 	apply_settings()
+
+
+func language() -> String:
+	var l := str(SaveData.setting("language"))
+	return l if l in LANGUAGES else "en"
+
+
+func is_rtl() -> bool:
+	return language() == "ar"
+
+
+## تغيير اللغة: نحفظها ونبدّل الترجمة، والواجهة تعيد بناء نفسها (واتجاهها) عند الإشارة.
+func set_language(lang: String) -> void:
+	if not lang in LANGUAGES or lang == language():
+		return
+	SaveData.set_setting("language", lang)
+	TranslationServer.set_locale(lang)
+	language_changed.emit()
+
+
+## اتجاه الكتابة لعناصر الواجهة.
+func direction() -> Control.LayoutDirection:
+	return Control.LAYOUT_DIRECTION_RTL if is_rtl() else Control.LAYOUT_DIRECTION_LTR
 
 
 func _weight(base: FontFile, w: int) -> FontVariation:
@@ -44,8 +73,43 @@ func apply_settings() -> void:
 	var vp := get_viewport()
 	vp.scaling_3d_scale = q.scale
 	vp.msaa_3d = q.msaa
+	var fps := int(SaveData.setting("fps"))
+	Engine.max_fps = fps if fps in FPS_OPTIONS else 60
 	Sfx.set_enabled(bool(SaveData.setting("sound")), bool(SaveData.setting("music")))
 	settings_changed.emit()
+
+
+# ---------- الجودة التلقائية ----------
+# أثناء اللعب: إذا بقي معدّل الإطارات أقل من المطلوب 4 ثوانٍ متواصلة نخفّض الجودة درجة.
+
+var monitoring := false   ## GameWorld يفعّلها أثناء الطيران فقط
+var _slow_t := 0.0
+var _grace := 0.0
+
+
+func start_monitoring() -> void:
+	monitoring = true
+	_slow_t = 0.0
+	_grace = 3.0  # أول ثوانٍ بعد البدء فيها تحميل، لا نحكم عليها
+
+
+func _process(delta: float) -> void:
+	if not monitoring or not bool(SaveData.setting("adaptive")) or DisplayServer.get_name() == "headless":
+		return
+	if _grace > 0.0:
+		_grace -= delta
+		return
+	var target := mini(Engine.max_fps, 60)
+	if Engine.get_frames_per_second() < target * 0.85:
+		_slow_t += delta
+	else:
+		_slow_t = maxf(0.0, _slow_t - delta * 2.0)
+	if _slow_t > 4.0 and int(SaveData.setting("quality")) > 0:
+		_slow_t = 0.0
+		_grace = 5.0
+		SaveData.set_setting("quality", int(SaveData.setting("quality")) - 1)
+		apply_settings()
+		quality_lowered.emit()
 
 
 ## اهتزاز قصير (على الجوال فقط، وإذا كان مفعّلاً في الإعدادات).

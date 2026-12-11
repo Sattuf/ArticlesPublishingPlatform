@@ -94,7 +94,11 @@ func make_wing(side: int, with_arm: bool) -> Node3D:
 	if with_arm:
 		var arm := MeshKit.new()
 		arm.add(MeshKit.cyl(0.075, 0.085, 1.35, 8), MeshKit.xf(Vector3(side * 0.7, -0.02, 0.04), Vector3(0, 0, PI / 2.0)), Color("#26384c"))
-		arm.add(MeshKit.sphere(0.09, 8, 5), MeshKit.xf(Vector3(side * 1.42, -0.02, 0.04)), Color("#f0c08a"))
+		# قفاز جلدي بطرف بلون الخوذة
+		arm.add(MeshKit.cyl(0.095, 0.095, 0.08, 8), MeshKit.xf(Vector3(side * 1.3, -0.02, 0.04), Vector3(0, 0, PI / 2.0)), Color("#e8693a"))
+		arm.add(MeshKit.sphere(0.1, 8, 6), MeshKit.xf(Vector3(side * 1.43, -0.02, 0.04), Vector3.ZERO, Vector3(1.2, 0.85, 1.0)), Color("#4a3426"))
+		# واقي الكتف
+		arm.add(MeshKit.sphere(0.12, 8, 5), MeshKit.xf(Vector3(side * 0.12, 0.04, 0.04), Vector3.ZERO, Vector3(1.2, 0.8, 1.1)), Color("#1c2a3a"))
 		var am := MeshInstance3D.new()
 		am.mesh = arm.commit(Mats.vc())
 		pivot.add_child(am)
@@ -145,10 +149,23 @@ func _body_mesh(sk: Dictionary) -> ArrayMesh:
 	hemi.radial_segments = 12
 	hemi.rings = 5
 	k.add(hemi, MeshKit.xf(Vector3(0, 0.1, -0.92), Vector3(-1.1, 0, 0)), helm)
-	k.add(MeshKit.box(Vector3(0.3, 0.09, 0.08)), MeshKit.xf(Vector3(0, 0.13, -1.1)), Color("#10202c"))
+	# خط على الخوذة
+	k.add(MeshKit.box(Vector3(0.06, 0.03, 0.34)), MeshKit.xf(Vector3(0, 0.33, -0.95), Vector3(-0.35, 0, 0)), helm.lightened(0.35))
+	# نظارة طيران: حزام + عدستان لامعتان بإطار ذهبي
+	k.add(MeshKit.cyl(0.215, 0.215, 0.05, 14), MeshKit.xf(Vector3(0, 0.13, -0.93), Vector3(0, 0, 0)), Color("#2b2220"))
+	for sd in [-1.0, 1.0]:
+		k.add(MeshKit.cyl(0.07, 0.07, 0.05, 10), MeshKit.xf(Vector3(sd * 0.085, 0.14, -1.11), Vector3(PI / 2.0, 0, 0)), Color("#c9a03a"))
+		k.add(MeshKit.cyl(0.055, 0.055, 0.02, 10), MeshKit.xf(Vector3(sd * 0.085, 0.14, -1.14), Vector3(PI / 2.0, 0, 0)), Color("#7fe8ff", 0.0))
+	# حزام وحمّالات الحقيبة وإبزيم
+	k.add(MeshKit.cyl(0.235, 0.235, 0.07, 12), MeshKit.xf(Vector3(0, 0, -0.05), Vector3(-PI / 2.0, 0, 0)), Color("#3b2a20"))
+	for sd in [-1.0, 1.0]:
+		k.add(MeshKit.box(Vector3(0.05, 0.03, 0.62)), MeshKit.xf(Vector3(sd * 0.13, 0.25, -0.3)), Color("#3b2a20"))
+	k.add(MeshKit.box(Vector3(0.1, 0.03, 0.07)), MeshKit.xf(Vector3(0, -0.24, 0.18)), Color("#e0b44a"))
 	for sd in [-1.0, 1.0]:
 		k.add(MeshKit.cyl(0.1, 0.085, 1.0, 8), MeshKit.xf(Vector3(sd * 0.15, 0, 0.98), Vector3(-PI / 2.0, sd * 0.12, 0)), suit)
 		k.add(MeshKit.box(Vector3(0.15, 0.22, 0.26)), MeshKit.xf(Vector3(sd * 0.21, -0.03, 1.52)), boot)
+		k.add(MeshKit.box(Vector3(0.16, 0.04, 0.27)), MeshKit.xf(Vector3(sd * 0.21, -0.03, 1.66)), boot.lightened(0.25))
+		k.add(MeshKit.box(Vector3(0.13, 0.04, 0.14)), MeshKit.xf(Vector3(sd * 0.17, -0.1, 0.95)), helm.darkened(0.2))
 	return k.commit(Mats.vc())
 
 
@@ -168,6 +185,16 @@ func _wing_mesh(sk: Dictionary) -> ArrayMesh:
 	var cov := PackedVector2Array([Vector2(0, 0), Vector2(0.35, -0.06), Vector2(0.7, -0.08), Vector2(1, -0.02),
 		Vector2(0.9, 0.05), Vector2(0.55, 0.1), Vector2(0.2, 0.15), Vector2(0, 0.18)])
 	k.polygon(cov, 0.008, bodyc)
+	# حافة أمامية فاتحة + صف ثانٍ من ريش متوسط
+	var edge := PackedVector2Array([Vector2(0, -0.005), Vector2(0.35, -0.065), Vector2(0.7, -0.085), Vector2(1, -0.025),
+		Vector2(0.95, 0.0), Vector2(0.6, -0.04), Vector2(0.3, -0.02), Vector2(0, 0.03)])
+	k.polygon(edge, 0.012, bodyc.lightened(0.25))
+	for i in 7:
+		var mid := PackedVector2Array()
+		var o := Vector2(0.85 - i * 0.12, 0.1 + i * 0.012)
+		for pt in [Vector2(0, 0), Vector2(0.06, 0.07), Vector2(0.02, 0.16), Vector2(-0.02, 0.16), Vector2(-0.06, 0.07)]:
+			mid.append(o + (pt as Vector2).rotated(-0.15))
+		k.polygon(mid, 0.01, bodyc.lerp(wing, 0.35 + 0.08 * (i % 2)))
 	for i in 9:
 		var feather := PackedVector2Array()
 		var sy := 0.85 + 0.5 * i / 8.0

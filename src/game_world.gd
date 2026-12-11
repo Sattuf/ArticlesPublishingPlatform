@@ -8,8 +8,12 @@ signal level_finished(result: Dictionary)
 signal joystick(active: bool, origin: Vector2, offset: Vector2)
 signal pause_requested
 signal view_changed
+signal revive_offer(active: bool)   ## بطاقة "أنت تسقط!" تظهر/تختفي
 
-enum State { MENU, PLAY, PAUSE, FALL, END }
+enum State { MENU, PLAY, PAUSE, FALL, END, REVIVE }
+
+const REVIVE_TIME := 4.0    ## ثوانٍ (حقيقية) لاتخاذ القرار قبل السقوط
+const REVIVE_SLOW := 0.25
 
 const START_Y := 36.0
 const START_ENERGY := 75.0
@@ -61,7 +65,10 @@ var time_scale := 1.0
 var clock := 0.0
 var flap_ph := 0.0
 var village_pos := Vector3(0, 0, -99999)
-var wind := Vector3.ZERO  ## تدفع اللاعب جانباً (للعالم الثلجي لاحقاً)
+var wind := Vector3.ZERO  ## تدفع اللاعب جانباً (هبّات الجبال الثلجية)
+var hazard: Node3D        ## خطر العالم الخاص (رياح / خفافيش) أو null
+var revive_t := 0.0       ## الوقت المتبقي في بطاقة الإنقاذ
+var revive_hold := false  ## المتجر مفتوح فوق البطاقة: نوقف العدّاد
 
 var env: SkyEnv
 var forest: Forest
@@ -129,8 +136,16 @@ func _apply_quality() -> void:
 
 # ---------- الانتقال بين الحالات ----------
 
+func _clear_hazard() -> void:
+	if hazard:
+		hazard.queue_free()
+		hazard = null
+	wind = Vector3.ZERO
+
+
 func enter_menu(w: int, preview_level: int) -> void:
-	world.clear_hazards(self)
+	_clear_hazard()
+	Game.monitoring = false
 	state = State.MENU
 	world_index = w
 	world = Worlds.get_world(w)
@@ -155,7 +170,7 @@ func enter_menu(w: int, preview_level: int) -> void:
 
 
 func start_level(w: int, l: int) -> void:
-	world.clear_hazards(self)
+	_clear_hazard()
 	world_index = w
 	world = Worlds.get_world(w)
 	level_index = l
@@ -183,7 +198,7 @@ func start_level(w: int, l: int) -> void:
 	_prepare_world()
 	forest.set_clearings(Vector2(village_pos.x, village_pos.z), Vector2(0, -99999))
 	env.set_village(village_pos)
-	village.place(village_pos, cfg.night)
+	village.place(village_pos, cfg.night, world.village_style)
 	state = State.MENU  # حتى لا تُحسب الكرات الأولى مرتين
 	orbs.reset()
 	storms.reset(self, cfg.storms)
@@ -193,7 +208,10 @@ func start_level(w: int, l: int) -> void:
 	village_dist = start_dist
 	_cam_pos = Vector3(0, START_Y + 2.4, CAM_BACK)
 	state = State.PLAY
-	world.setup_hazards(self)
+	Game.start_monitoring()
+	hazard = world.make_hazard(cfg)
+	if hazard:
+		add_child(hazard)
 	_end_touch()
 	_apply_view()
 
@@ -208,12 +226,14 @@ func _prepare_world() -> void:
 func pause() -> void:
 	if state == State.PLAY:
 		state = State.PAUSE
+		Game.monitoring = false
 		_end_touch()
 
 
 func resume() -> void:
 	if state == State.PAUSE:
 		state = State.PLAY
+		Game.start_monitoring()
 
 
 func toggle_view() -> void:
@@ -224,7 +244,7 @@ func toggle_view() -> void:
 
 
 func _fp_view() -> bool:
-	return SaveData.data.view == "fp" and (state == State.PLAY or state == State.PAUSE or (state == State.END and fall_t <= 0.0))
+	return SaveData.data.view == "fp" and (state == State.PLAY or state == State.PAUSE or state == State.REVIVE or (state == State.END and fall_t <= 0.0))
 
 
 func _apply_view() -> void:
@@ -237,15 +257,21 @@ func _apply_view() -> void:
 # ---------- شحنة الإنقاذ ----------
 
 func can_rescue() -> bool:
-	return state == State.PLAY and SaveData.charges > 0
+	return (state == State.PLAY or state == State.REVIVE) and SaveData.charges > 0
 
 
 func rescue() -> void:
 	if not can_rescue():
 		return
 	SaveData.charges -= 1
+	SaveData.add_stat("revives")
 	SaveData.save_game()
 	rescues += 1
+	if state == State.REVIVE:
+		state = State.PLAY
+		revive_hold = false
+		pos.y = maxf(pos.y, 1.3)
+		revive_offer.emit(false)
 	energy = maxf(energy, 65.0)
 	vy = 22.0
 	hurt = 0.0
@@ -253,7 +279,7 @@ func rescue() -> void:
 	_rescue_fx.global_position = pos
 	_rescue_fx.restart()
 	_rescue_fx.emitting = true
-	popup.emit("إنقاذ! +طاقة", UiKit.CYAN)
+	popup.emit(tr("POP_RESCUE"), UiKit.CYAN)
 	Sfx.play("rescue")
 	Game.vibrate(120, 0.9)
 
@@ -320,6 +346,8 @@ func _process(delta: float) -> void:
 				monsters.update(self, dt)
 		State.FALL:
 			_update_fall(raw)
+		State.REVIVE:
+			_update_revive(raw)
 		State.MENU:
 			_update_menu(raw)
 		State.END:
@@ -364,20 +392,21 @@ func _update_play(dt: float) -> void:
 	combo_t -= dt
 	if combo_t <= 0.0:
 		combo = 0
-	world.update_hazards(self, dt)
+	if hazard:
+		hazard.update(self, dt)
 
 	if pos.y < 1.3:
 		if energy <= 0.5:
-			_start_fall()
+			_offer_revive()
 			return
 		pos.y = 1.3
 		vy = 12.0
-		_damage(15.0, "الوحوش عضّتك −15", UiKit.PURPLE, 1.0)
+		_damage(15.0, tr("POP_BITE"), UiKit.PURPLE, 1.0)
 		Sfx.play("bite")
 		Game.vibrate(90, 0.8)
 	if hit_cd <= 0.0 and forest.hit(pos):
 		hit_cd = 0.9
-		_damage(15.0, "اصطدمت بشجرة −15", UiKit.RED, 0.9)
+		_damage(15.0, tr(world.hit_key), UiKit.RED, 0.9)
 		yaw += (randf() - 0.5) * 0.6
 		vy = maxf(vy, 4.0)
 		Sfx.play("tree")
@@ -402,7 +431,7 @@ func on_orb(kind: int) -> void:
 	if kind == Orbs.CRYSTAL:
 		SaveData.charges += 1
 		SaveData.save_game()
-		popup.emit("شحنة إنقاذ +1", UiKit.GREEN)
+		popup.emit(tr("POP_CHARGE"), UiKit.GREEN)
 		Sfx.play("crystal")
 		Game.vibrate(30, 0.4)
 		return
@@ -420,8 +449,17 @@ func on_orb(kind: int) -> void:
 		Sfx.play("orb", combo)
 
 
+func on_bat() -> void:
+	if hit_cd > 0.0:
+		return
+	hit_cd = 0.6
+	_damage(10.0, tr("POP_BAT"), UiKit.RED, 0.8)
+	Sfx.play("grab")
+	Game.vibrate(70, 0.7)
+
+
 func on_storm() -> void:
-	_damage(18.0, "غيمة عاصفة −18", UiKit.STORM, 0.9)
+	_damage(18.0, tr("POP_STORM"), UiKit.STORM, 0.9)
 	Sfx.play("storm")
 	Game.vibrate(60, 0.6)
 
@@ -429,7 +467,7 @@ func on_storm() -> void:
 func on_monster_grab() -> void:
 	hit_cd = 1.0
 	vy = maxf(vy, 7.0)
-	_damage(12.0, "وحش أمسك بك −12", UiKit.PURPLE, 1.0)
+	_damage(12.0, tr("POP_GRAB"), UiKit.PURPLE, 1.0)
 	Sfx.play("grab")
 	Game.vibrate(90, 0.9)
 
@@ -442,6 +480,41 @@ func _update_menu(raw: float) -> void:
 	sx = sin(clock * 0.25) * -0.25
 	sy = 0.0
 	orbs.update_menu()
+
+
+# ---------- بطاقة الإنقاذ الأخيرة ----------
+# قبل السقوط: يتباطأ الزمن 4 ثوانٍ ويظهر خيار استخدام شحنة (أو شراء شحنات).
+
+func _offer_revive() -> void:
+	state = State.REVIVE
+	revive_t = REVIVE_TIME
+	revive_hold = false
+	pos.y = 1.3
+	vy = 0.0
+	_end_touch()
+	Game.monitoring = false
+	revive_offer.emit(true)
+	Sfx.play("growl")
+	Game.vibrate(150, 0.8)
+
+
+func _update_revive(raw: float) -> void:
+	if not revive_hold:
+		revive_t -= raw
+	var dt := raw * REVIVE_SLOW
+	pos += fwd() * speed * 0.3 * dt
+	monsters.update(self, dt)
+	if revive_t <= 0.0:
+		give_up()
+
+
+## اللاعب رفض أو انتهى الوقت: يبدأ السقوط.
+func give_up() -> void:
+	if state != State.REVIVE:
+		return
+	revive_hold = false
+	revive_offer.emit(false)
+	_start_fall()
 
 
 # ---------- السقوط بين الوحوش ----------
@@ -457,7 +530,7 @@ func _start_fall() -> void:
 	monsters.surround(self)
 	Sfx.play("fall")
 	Game.vibrate(400, 1.0)
-	popup.emit("سقطت بين الوحوش!", UiKit.PURPLE)
+	popup.emit(tr("POP_FELL"), UiKit.PURPLE)
 
 
 func _update_fall(dt: float) -> void:
@@ -478,9 +551,10 @@ func _update_fall(dt: float) -> void:
 
 func _finish(ok: bool) -> void:
 	state = State.END
+	Game.monitoring = false
 	time_scale = 1.0
 	_end_touch()
-	world.clear_hazards(self)
+	_clear_hazard()
 	var ratio := float(got) / spawned if spawned > 0 else 0.0
 	var stars := 0
 	if ok:
@@ -489,6 +563,9 @@ func _finish(ok: bool) -> void:
 	if ok:
 		SaveData.charges += 1
 	var new_best := SaveData.record(world.id, level_index, stars, score)
+	SaveData.add_stat("plays")
+	if ok:
+		SaveData.add_stat("wins")
 	SaveData.save_game()
 	var gifts := Skins.newly_unlocked(before, SaveData.total_stars())
 	Sfx.play("win" if ok else "lose")
@@ -497,6 +574,7 @@ func _finish(ok: bool) -> void:
 		"ok": ok, "stars": stars, "score": score, "got": got, "new_best": new_best,
 		"best": SaveData.best(world.id, level_index), "gifts": gifts, "charges": SaveData.charges,
 		"name": cfg.name, "has_next": ok and level_index < SaveData.LEVELS - 1,
+		"gate": cfg.is_gate, "world": world_index, "level": level_index,
 	})
 
 
@@ -574,12 +652,18 @@ func compass_angle() -> float:
 	return atan2(dx * -f.z + dz * f.x, dx * f.x + dz * f.z)
 
 
+func hazard_info() -> Dictionary:
+	if hazard and state == State.PLAY:
+		return hazard.hud_info(self)
+	return {}
+
+
 func band_name() -> String:
 	if pos.y > 27.0:
-		return "فوق القمم"
+		return tr("BAND_HIGH")
 	if pos.y > 7.0:
-		return "بين القمم"
-	return "قرب الوحوش"
+		return tr("BAND_MID")
+	return tr("BAND_LOW")
 
 
 func progress() -> float:

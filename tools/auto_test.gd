@@ -13,37 +13,61 @@ var rescued := false
 var events := {}
 
 
+var revive_seen := 0
+
+## المراحل: [العالم، المرحلة، النوع، الوصف]. النوع: win = يجب الفوز، info = للمعلومة فقط.
+const RUNS := [
+	[0, 0, "win", "forest level 1 autopilot (expect win)"],
+	[0, 4, "info", "forest level 5 GATE autopilot (info only)"],
+	[0, 9, "info", "forest level 10 GATE autopilot (info only)"],
+	[1, 0, "win", "snow level 1 autopilot with wind (expect win)"],
+	[2, 0, "win", "desert level 1 autopilot with bats (expect win)"],
+	[1, 4, "info", "snow level 5 GATE (info only)"],
+	[2, 4, "info", "desert level 5 GATE (info only)"],
+]
+const DIVE := RUNS.size()        # سقوط بلا شحنات: بطاقة الإنقاذ ثم السقوط
+const REVIVE := RUNS.size() + 1  # سقوط مع شحنات: نستخدم البطاقة
+const RESCUE := RUNS.size() + 2  # زر الإنقاذ العادي
+const LAST := RESCUE
+
+
 func _ready() -> void:
 	main = get_parent()
 	world = main.world
+	main.ui.auto_daily = false
 	world.level_finished.connect(_on_finish)
+	world.revive_offer.connect(func(on: bool):
+		if on:
+			revive_seen += 1)
 	world.popup.connect(func(txt: String, _c: Color):
 		if not txt.begins_with("+"):
 			events[txt] = events.get(txt, 0) + 1)
-	SaveData.charges = 6
 	print("[test] start")
 	_next()
 
 
 func _next() -> void:
 	t = 0.0
+	rescued = false
+	revive_seen = 0
+	if phase < RUNS.size():
+		var r: Array = RUNS[phase]
+		print("[test] ", r[3])
+		SaveData.charges = 6
+		main._start(r[0], r[1])
+		return
 	match phase:
-		0:
-			print("[test] level 1 autopilot (expect win)")
-			main._start(0, 0)
-		1:
-			print("[test] level 5 autopilot (info only)")
-			SaveData.charges = 6
-			main._start(0, 4)
-		2:
-			print("[test] level 10 autopilot (info only: night + 10 storms, hardest)")
-			SaveData.charges = 6
-			main._start(0, 9)
-		3:
-			print("[test] dive with no energy (expect fall + lose)")
+		DIVE:
+			print("[test] dive with no energy and no charges (expect revive card, timeout, fall, lose)")
+			SaveData.charges = 0
 			main._start(0, 0)
 			world.energy = 0.0
-		4:
+		REVIVE:
+			print("[test] dive with no energy but 2 charges (use the revive card)")
+			SaveData.charges = 2
+			main._start(0, 0)
+			world.energy = 0.0
+		RESCUE:
 			print("[test] rescue charge")
 			SaveData.charges = 3
 			main._start(0, 0)
@@ -54,30 +78,42 @@ func _next() -> void:
 
 
 func _process(delta: float) -> void:
-	if phase > 4:
+	if phase > LAST:
 		return
 	t += delta
+	if phase == REVIVE and world.state == GameWorld.State.REVIVE and not rescued:
+		rescued = true
+		_check(main.ui._revive != null, "revive card shown")
+		var before := SaveData.charges
+		world.rescue()
+		_check(world.state == GameWorld.State.PLAY and SaveData.charges == before - 1, "revive card used a charge and play continued")
+		_check(main.ui._revive == null, "revive card closed")
 	if world.state == GameWorld.State.PLAY:
-		match phase:
-			0, 1, 2:
-				_autopilot()
-			3:
-				world.in_x = 0.0
-				world.in_y = -1.0
-				world.energy = 0.0
-			4:
-				world.in_y = 0.0
-				if t > 0.5 and not rescued:
-					rescued = true
-					var before := SaveData.charges
-					world.rescue()
-					_check(SaveData.charges == before - 1, "rescue used a charge")
-					_check(world.energy >= 65.0, "rescue refilled energy")
-					_check(world.vy > 20.0, "rescue boosted up")
-				if t > 1.5:
-					_check(world.pos.y > 8.0, "player rose after rescue (y=%.1f)" % world.pos.y)
-					phase += 1
-					_next()
+		if phase < RUNS.size():
+			_autopilot()
+		elif phase == DIVE or (phase == REVIVE and not rescued):
+			world.in_x = 0.0
+			world.in_y = -1.0
+			world.energy = 0.0
+		elif phase == REVIVE and rescued:
+			world.in_y = 0.3
+			if t > 3.0:
+				_check(world.pos.y > 3.0, "flying again after revive (y=%.1f)" % world.pos.y)
+				phase += 1
+				_next()
+		elif phase == RESCUE:
+			world.in_y = 0.0
+			if t > 0.5 and not rescued:
+				rescued = true
+				var before := SaveData.charges
+				world.rescue()
+				_check(SaveData.charges == before - 1, "rescue used a charge")
+				_check(world.energy >= 65.0, "rescue refilled energy")
+				_check(world.vy > 20.0, "rescue boosted up")
+			if t > 1.5:
+				_check(world.pos.y > 8.0, "player rose after rescue (y=%.1f)" % world.pos.y)
+				phase += 1
+				_next()
 	if t > 240.0:
 		_check(false, "phase %d timed out (state=%d dist=%.0f y=%.1f e=%.0f)" % [phase, world.state, world.village_dist, world.pos.y, world.energy])
 		phase += 1
@@ -133,11 +169,15 @@ func _on_finish(r: Dictionary) -> void:
 	print("[test]   events: ", events)
 	events.clear()
 	print("[test]   finished ok=%s stars=%d score=%d got=%d/%d time=%.1fs" % [r.ok, r.stars, r.score, r.got, world.spawned, t])
-	match phase:
-		0: _check(r.ok, "autopilot reached the village")
-		1: print("[test]   (info) level 5 %s" % ("won" if r.ok else "lost"))
-		2: print("[test]   (info) level 10 %s" % ("won" if r.ok else "lost"))
-		3: _check(not r.ok and world.fall_t > 3.0, "fall cinematic played then lost")
+	if phase < RUNS.size():
+		var run: Array = RUNS[phase]
+		if run[2] == "win":
+			_check(r.ok, "autopilot reached the village (%s)" % run[3])
+		else:
+			print("[test]   (info) %s" % ("won" if r.ok else "lost"))
+	elif phase == DIVE:
+		_check(revive_seen == 1, "revive card offered before the fall")
+		_check(not r.ok and world.fall_t > 3.0, "fall cinematic played then lost")
 	phase += 1
 	await get_tree().create_timer(0.5).timeout
 	_next()
@@ -171,8 +211,89 @@ func _orb_pickup_test() -> void:
 	_check(world.score > 0, "orb gave points (%d)" % world.score)
 
 
+## الرياح: نجبر هبّة ونتأكد أنها تدفع اللاعب جانباً.
+func _wind_test() -> void:
+	main._start(1, 3)
+	await get_tree().process_frame
+	var hz := world.hazard as WindHazard
+	_check(hz != null, "snow world has a wind hazard")
+	if hz == null:
+		return
+	hz.next = 0.0
+	for i in 150:
+		world.in_x = 0.0
+		world.in_y = 0.0
+		world.energy = 80.0
+		await get_tree().process_frame
+		if hz.phase == WindHazard.Phase.GUST and hz.t > 0.8:
+			break
+	_check(world.wind.length() > 2.0, "gust pushes the player (wind=%.1f)" % world.wind.length())
+	_check(not world.hazard_info().is_empty(), "HUD gets wind info")
+
+
+## الخفافيش: نضع خفاشاً منقضّاً أمام اللاعب ونتأكد أنه يأخذ طاقة.
+func _bat_test() -> void:
+	main._start(2, 3)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var bs := world.hazard as BatSwarm
+	_check(bs != null and bs.bats.size() == world.cfg.bats, "desert world has %d bats" % world.cfg.bats)
+	if bs == null:
+		return
+	world.pos.y = 18.0
+	var b: Dictionary = bs.bats[0]
+	b.state = BatSwarm.DIVE
+	b.t = 0.0
+	(b.node as Node3D).global_position = world.pos + world.fwd() * 6.0
+	b.vel = -world.fwd() * 20.0
+	var e0 := world.energy
+	for i in 30:
+		world.in_y = 0.0
+		await get_tree().process_frame
+	_check(world.energy < e0 - 8.0, "bat hit takes energy (%.0f -> %.0f)" % [e0, world.energy])
+
+
+## الواجهة: المتجر التجريبي والشراء واللغة.
+func _ui_test() -> void:
+	main._to_menu()
+	var ui: UiRoot = main.ui
+	_check(ui.screen == "home", "home screen shown")
+	ui.show_map()
+	_check(ui.map.visible, "world map shown")
+	ui.show_intro(1, 4)
+	await get_tree().process_frame
+	_check(ui.overlay_open(), "level intro opened")
+	ui.show_store()
+	await get_tree().create_timer(0.6).timeout
+	_check(Store.state == Store.State.READY and Store.is_test(), "test store ready")
+	var c0 := SaveData.charges
+	(Store.backend as TestBackend).next_result = TestBackend.Result.SUCCESS
+	Store.buy("charges_15")
+	await get_tree().create_timer(0.8).timeout
+	_check(SaveData.charges == c0 + 15, "buying 15 charges credits them (%d -> %d)" % [c0, SaveData.charges])
+	ui.show_daily()
+	await get_tree().process_frame
+	ui.back()
+	ui.back()
+	ui.back()
+	await get_tree().process_frame
+	_check(not ui.overlay_open(), "back button closes overlays")
+	var lang := Game.language()
+	Game.set_language("ar")
+	await get_tree().process_frame
+	_check(tr("PLAY") == "العب" and ui.full.layout_direction == Control.LAYOUT_DIRECTION_RTL, "Arabic switches text and direction")
+	Game.set_language("en")
+	await get_tree().process_frame
+	_check(tr("PLAY") == "Play" and ui.full.layout_direction == Control.LAYOUT_DIRECTION_LTR, "English switches back")
+	Game.set_language(lang)
+	ui.back()
+
+
 func _done() -> void:
 	await _orb_pickup_test()
+	await _wind_test()
+	await _bat_test()
+	await _ui_test()
 	_check(FileAccess.file_exists("user://save.json"), "save file written")
 	SaveData.load_game()
 	_check(SaveData.star("forest", 0) >= 1, "stars saved for level 1")

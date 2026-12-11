@@ -70,7 +70,7 @@ func save_game() -> void:
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		push_warning("تعذّر الحفظ")
+		push_warning("Could not write the save file")
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()

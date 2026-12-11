@@ -1,0 +1,161 @@
+keys,en,ar
+APP_TITLE,Forest Flyer,طائر الغابة
+HOME_TAGLINE,"Find the hidden village. Stay high, collect energy, and keep away from the monsters below.",اعثر على القرية المختبئة. ابقَ عالياً، اجمع الطاقة، وابتعد عن الوحوش في الأسفل.
+PLAY,Play,العب
+CONTINUE_LEVEL,Continue · %s,تابع · %s
+STARS,Stars,النجوم
+CHARGES,Charges,الشحنات
+STORE,Store,المتجر
+DAILY,Daily gift,هدية اليوم
+SETTINGS,Settings,الإعدادات
+WORLDS,Worlds,العوالم
+BACK,Back,رجوع
+CLOSE,Close,إغلاق
+LOCKED_WORLD,Get a star on level 10 of %s to unlock,اجمع نجمة في المرحلة العاشرة من %s لفتحه
+LEVEL_N,Level %d,المرحلة %d
+GATE,Gate level,مرحلة بوابة
+GATE_HINT,A tough level. Rescue charges help a lot here.,مرحلة صعبة. شحنات الإنقاذ تساعدك كثيراً هنا.
+SKINS_TITLE,Wing colors,ألوان الجناحين
+SKINS_HINT,Unlocked by collecting stars,تُفتح كلما جمعت نجوماً أكثر
+SKIN_NEED,%d ★,%d ★
+HOWTO_TITLE,How to fly,طريقة الطيران
+HOWTO_1,"Drag left and right to turn, up to climb. Let go to glide down.",اسحب يميناً ويساراً للالتفاف، وللأعلى لترتفع. اترك الشاشة لتنزلق نزولاً.
+HOWTO_2,"Energy is your height limit. Blue orbs +7, gold +18.",الطاقة تحدد أقصى ارتفاع. الكرات الزرقاء +7، والذهبية +18.
+HOWTO_3,Monsters come out when you fly low. Tap Rescue to escape. Green crystals give charges.,الوحوش تخرج عندما تطير منخفضاً. اضغط «إنقاذ» لتنجو. البلّورات الخضراء تمنحك شحنات.
+INTRO_DIST,Village %d m away,القرية على بُعد %d م
+INTRO_GO,Fly!,انطلق!
+INTRO_BEST,Best: %d,أفضل نتيجة: %d
+W_FOREST,The Forest,الغابة
+W_FOREST_SUB,From morning to night,من الصباح إلى الليل
+W_SNOW,Snowy Mountains,الجبال الثلجية
+W_SNOW_SUB,Gusts push you sideways,رياح تدفعك جانباً
+W_DESERT,Desert Canyons,وديان الصحراء
+W_DESERT_SUB,Bats dive between the peaks,خفافيش تنقضّ بين القمم
+HAZARD_FOREST,Stay above the treetops and follow the golden beam.,ابقَ فوق قمم الأشجار واتبع المنارة الذهبية.
+HAZARD_SNOW,Watch the wind arrow: gusts push you sideways. They are weaker between the trees.,راقب سهم الرياح: الهبّات تدفعك جانباً، وهي أضعف بين الأشجار.
+HAZARD_DESERT,Bats guard the middle height. Fly above the peaks or turn away when they dive.,الخفافيش تحرس الارتفاع المتوسط. طِر فوق القمم أو التفّ بعيداً عندما تنقضّ.
+L_FOREST_1,River Village,قرية النهر
+L_FOREST_2,Mill Village,قرية الطاحونة
+L_FOREST_3,Pine Village,قرية الصنوبر
+L_FOREST_4,Firefly Village,قرية اليراعات
+L_FOREST_5,Mist Village,قرية الضباب
+L_FOREST_6,Waterfall Village,قرية الشلال
+L_FOREST_7,Peaks Village,قرية القمم
+L_FOREST_8,Enchanted Village,القرية المسحورة
+L_FOREST_9,Storm Village,قرية العاصفة
+L_FOREST_10,Moon Village,قرية القمر
+L_SNOW_1,Cabin Village,قرية الكوخ
+L_SNOW_2,Frost Village,قرية الصقيع
+L_SNOW_3,Frozen Lake,البحيرة المتجمدة
+L_SNOW_4,Elk Village,قرية الأيائل
+L_SNOW_5,Windy Pass,ممر الرياح
+L_SNOW_6,Twilight Village,قرية الشفق
+L_SNOW_7,Ice Caves,الكهوف الجليدية
+L_SNOW_8,Cold Stars,النجوم الباردة
+L_SNOW_9,Blizzard Village,قرية العاصفة الثلجية
+L_SNOW_10,Aurora Peak,قمة الشفق القطبي
+L_DESERT_1,Oasis Village,قرية الواحة
+L_DESERT_2,Palm Village,قرية النخيل
+L_DESERT_3,Canyon Village,قرية الوادي
+L_DESERT_4,Caravan Village,قرية القافلة
+L_DESERT_5,Red Rocks,الصخور الحمراء
+L_DESERT_6,Sunset Dunes,كثبان الغروب
+L_DESERT_7,Cliff Village,قرية الجرف
+L_DESERT_8,Lantern Village,قرية الفوانيس
+L_DESERT_9,Scorpion Valley,وادي العقارب
+L_DESERT_10,Star Oasis,واحة النجوم
+POP_RESCUE,Rescued! +energy,إنقاذ! +طاقة
+POP_BITE,Monsters bit you −15,الوحوش عضّتك −15
+POP_TREE,Hit a tree −15,اصطدمت بشجرة −15
+POP_ROCK,Hit a rock −15,اصطدمت بصخرة −15
+POP_CHARGE,Rescue charge +1,شحنة إنقاذ +1
+POP_STORM,Storm cloud −18,غيمة عاصفة −18
+POP_GRAB,A monster grabbed you −12,وحش أمسك بك −12
+POP_BAT,Bat attack −10,هجوم خفاش −10
+POP_FELL,You fell among the monsters!,سقطت بين الوحوش!
+BAND_HIGH,Above the peaks,فوق القمم
+BAND_MID,Between the peaks,بين القمم
+BAND_LOW,Near the monsters,قرب الوحوش
+HUD_ENERGY,Energy,الطاقة
+HUD_KMH,%d km/h,%d كم/س
+HUD_M,%d m,%d م
+HUD_VILLAGE,Village %d m,القرية %d م
+HUD_RESCUE,Rescue,إنقاذ
+HUD_COMBO,Combo ×%d,سلسلة ×%d
+HUD_WIND,Gust!,هبّة رياح!
+HUD_BATS,Bats!,خفافيش!
+REVIVE_TITLE,You're falling!,أنت تسقط!
+REVIVE_USE,Use a charge,استخدم شحنة
+REVIVE_GET,Get charges,احصل على شحنات
+REVIVE_GIVEUP,Give up,استسلم
+REVIVE_HAVE,You have %d,لديك %d
+REVIVE_NONE,No charges left,لا توجد شحنات
+END_FELL,You fell among the monsters,سقطت بين الوحوش
+END_WIN,You reached %s!,وصلت إلى %s!
+END_WIN_PERFECT,Perfect flight to %s!,وصلت إلى %s بامتياز!
+END_SCORE,Score,النقاط
+END_ORBS,Orbs,الكرات
+END_BEST,Best,الأفضل
+END_NEW_BEST,New best!,رقم قياسي جديد!
+END_GIFT_CHARGE,The villagers gave you a rescue charge. You now have %d.,أهل القرية أهدوك شحنة إنقاذ. لديك الآن %d.
+END_TIP_STAR,Stay above the peaks and collect more orbs for extra stars.,ابقَ فوق القمم واجمع كرات أكثر لتحصل على نجوم إضافية.
+END_TIP_RESCUE,You have %d charges. Tap Rescue when you get close to the ground.,لديك %d شحنات. اضغط «إنقاذ» عندما تقترب من الأرض.
+END_TIP_CRYSTAL,Collect green crystals to earn rescue charges.,اجمع البلّورات الخضراء لتحصل على شحنات إنقاذ.
+END_TIP_GATE,Gate levels are tough. A few charges make them much easier.,مراحل البوابة صعبة. بعض الشحنات تجعلها أسهل بكثير.
+END_NEW_SKIN,New gift: %s,هدية جديدة: %s
+END_SKIN_HINT,Pick it in Wing colors,اختره من ألوان الجناحين
+NEXT,Next level,المرحلة التالية
+RETRY,Retry,إعادة
+MENU,Menu,القائمة
+PAUSE_TITLE,Paused,استراحة قصيرة
+RESUME,Resume,متابعة
+SET_QUALITY,Graphics,جودة الرسوم
+SET_QUALITY_HINT,Choose Low if the game feels slow on your phone.,اختر «منخفضة» إذا كانت اللعبة بطيئة على جوالك.
+Q_LOW,Low,منخفضة
+Q_MED,Medium,متوسطة
+Q_HIGH,High,عالية
+SET_FPS,Frame rate,معدّل الإطارات
+SET_FPS_HINT,120 fps needs a phone with a fast screen and uses more battery.,120 إطاراً تحتاج شاشة سريعة وتستهلك بطارية أكثر.
+SET_ADAPTIVE,Auto quality,جودة تلقائية
+SET_SOUND,Sound,الأصوات
+SET_MUSIC,Music,الموسيقى
+SET_VIBRATION,Vibration,الاهتزاز
+SET_LANGUAGE,Language,اللغة
+SET_RESTORE,Restore purchases,استرجاع المشتريات
+SET_RESTORE_DONE,Purchases checked,تم التحقق من المشتريات
+ON,On,مفعّل
+OFF,Off,متوقف
+DONE,Done,تم
+VERSION,Version %s,الإصدار %s
+STORE_TITLE,Rescue charges,شحنات الإنقاذ
+STORE_SUB,A charge saves you from falling: full energy and a boost upward.,الشحنة تنقذك من السقوط: طاقة كاملة ودفعة للأعلى.
+STORE_PACK,%d charges,%d شحنة
+STORE_POPULAR,Popular,الأكثر طلباً
+STORE_BEST,Best value,أفضل قيمة
+STORE_PENDING,Pending…,قيد الانتظار…
+STORE_PENDING_MSG,Your payment is pending. Charges arrive when it completes.,الدفع قيد الانتظار. ستصلك الشحنات عند اكتماله.
+STORE_THANKS,+%d charges. Thank you!,+%d شحنة. شكراً لدعمك!
+STORE_CANCELLED,Purchase cancelled,تم إلغاء الشراء
+STORE_ERR_NETWORK,No connection. Try again.,لا يوجد اتصال. حاول مرة أخرى.
+STORE_ERR_UNAVAILABLE,This pack is not available right now.,هذه الباقة غير متوفرة حالياً.
+STORE_ERR_GENERIC,Something went wrong. You were not charged.,حدث خطأ. لم يُخصم منك شيء.
+STORE_OFFLINE,Store unavailable. Check your connection.,المتجر غير متاح. تحقق من الاتصال.
+STORE_CONNECTING,Connecting…,جارٍ الاتصال…
+STORE_TEST,Test mode: no real payment,وضع تجريبي: لا يوجد دفع حقيقي
+STORE_FREE,Free gift every day,هدية مجانية كل يوم
+DAILY_TITLE,Daily gift,هدية اليوم
+DAILY_SUB,Come back every day. Day 7 gives the most!,عُد كل يوم. اليوم السابع يعطي أكثر!
+DAILY_DAY,Day %d,اليوم %d
+DAILY_CLAIM,Claim,استلم
+DAILY_TOMORROW,Come back tomorrow,عُد غداً
+DAILY_GOT,+%d charges!,+%d شحنة!
+SKIN_1,Forest feathers,ريش الغابة
+SKIN_2,Sky blue,الأزرق
+SKIN_3,Emerald,الزمرّدي
+SKIN_4,Rose,الوردي
+SKIN_5,Golden phoenix,العنقاء الذهبية
+SKIN_6,Fire wing,جناح النار
+SKIN_7,Glacier,الجليدي
+SKIN_8,Desert sun,شمس الصحراء
+SKIN_9,Midnight,منتصف الليل
+AUTO_QUALITY,Graphics lowered for smoother play,خفّضنا الرسوم ليصبح اللعب أنعم

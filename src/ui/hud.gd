@@ -28,14 +28,18 @@ var _prog_pct: Label
 var _hurt: TextureRect
 var _danger: TextureRect
 var _rescue: Button
+var _hazard: PanelContainer
+var _hazard_icon: Icon
+var _hazard_text: Label
 var _last := ""
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# المواضع هنا محسوبة من اليسار (LTR)، والصفوف ذات الترتيب العربي نجعلها RTL وحدها.
+	# المواضع هنا محسوبة من اليسار (LTR)، والصفوف تأخذ اتجاه اللغة وحدها.
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
+	var dir := Game.direction()
 	_hurt = _vignette(Color(0.86, 0.16, 0.12, 0.7), 0.45)
 	_danger = _vignette(Color(0.55, 0.12, 0.67, 0.75), 0.4)
 
@@ -46,7 +50,7 @@ func _ready() -> void:
 	top.offset_right = -20
 	top.offset_top = 16
 	top.add_theme_constant_override("separation", 12)
-	top.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	top.layout_direction = dir
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top)
 
@@ -55,10 +59,10 @@ func _ready() -> void:
 	var ev := VBoxContainer.new()
 	ev.add_theme_constant_override("separation", 4)
 	var er := HBoxContainer.new()
-	var el := UiKit.label("الطاقة", 22)
+	var el := UiKit.label(tr("HUD_ENERGY"), 22)
 	el.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	el.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_speed = UiKit.label("0 كم/س", 22)
+	_speed = UiKit.label(tr("HUD_KMH") % 0, 22)
 	er.add_child(el)
 	er.add_child(_speed)
 	ev.add_child(er)
@@ -72,12 +76,12 @@ func _ready() -> void:
 	ep.add_child(ev)
 	top.add_child(ep)
 
-	_score = _stat(top, "نقطة", UiKit.INK)
-	_charges = _stat(top, "إنقاذ", UiKit.CYAN)
-	_view_btn = _pill_button("منظور", 22)
+	_score = _stat(top, tr("END_SCORE"), UiKit.INK)
+	_charges = _stat(top, "", UiKit.CYAN, "bolt")
+	_view_btn = UiKit.icon_button("eye", 84)
 	_view_btn.pressed.connect(func(): view_pressed.emit())
 	top.add_child(_view_btn)
-	_pause_btn = _pill_button("II", 30)
+	_pause_btn = UiKit.icon_button("pause", 84)
 	_pause_btn.pressed.connect(func(): pause_pressed.emit())
 	top.add_child(_pause_btn)
 
@@ -87,12 +91,12 @@ func _ready() -> void:
 	ch.add_theme_constant_override("separation", 10)
 	_compass = CompassIcon.new()
 	ch.add_child(_compass)
-	_dist = UiKit.label("القرية 0 م", 26)
+	_dist = UiKit.label(tr("HUD_VILLAGE") % 0, 26)
 	ch.add_child(_dist)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.x = 6
 	ch.add_child(spacer)
-	ch.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	ch.layout_direction = dir
 	cp.add_child(ch)
 	var cc := CenterContainer.new()
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -102,9 +106,29 @@ func _ready() -> void:
 	cc.add_child(cp)
 	add_child(cc)
 
+	# تحذير خطر العالم (هبّة رياح / خفافيش)
+	_hazard = UiKit.pill(8)
+	var hh := HBoxContainer.new()
+	hh.add_theme_constant_override("separation", 10)
+	hh.layout_direction = dir
+	_hazard_icon = UiKit.icon("wind", 44, UiKit.CYAN)
+	hh.add_child(_hazard_icon)
+	_hazard_text = UiKit.label("", 26, UiKit.INK, true)
+	hh.add_child(_hazard_text)
+	hh.add_child(UiKit.spacer(0, 6))
+	_hazard.add_child(hh)
+	var hc := CenterContainer.new()
+	hc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hc.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	hc.offset_top = 206
+	hc.offset_bottom = 272
+	hc.add_child(_hazard)
+	add_child(hc)
+	_hazard.visible = false
+
 	_combo = UiKit.label("", 36, UiKit.GOLD, true)
 	_combo.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_combo.offset_top = 212
+	_combo.offset_top = 284
 	_combo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 	add_child(_combo)
 
@@ -132,7 +156,7 @@ func _ready() -> void:
 	_alt = Altimeter.new()
 	_alt.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	av.add_child(_alt)
-	_alt_m = UiKit.label("0 م", 22)
+	_alt_m = UiKit.label(tr("HUD_M") % 0, 22)
 	_alt_m.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	av.add_child(_alt_m)
 	add_child(av)
@@ -145,7 +169,7 @@ func _ready() -> void:
 	pr.offset_top = -50
 	pr.offset_bottom = -16
 	pr.add_theme_constant_override("separation", 16)
-	pr.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	pr.layout_direction = dir
 	pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_level = UiKit.label("", 22)
 	pr.add_child(_level)
@@ -165,7 +189,7 @@ func _ready() -> void:
 
 	# زر الإنقاذ
 	_rescue = Button.new()
-	_rescue.text = "أنقذني بشحنة"
+	_rescue.text = tr("HUD_RESCUE")
 	_rescue.focus_mode = Control.FOCUS_NONE
 	_rescue.add_theme_font_size_override("font_size", 38)
 	var rs := UiKit.box(UiKit.CYAN, 56, 0, UiKit.LINE, 22)
@@ -208,26 +232,25 @@ func _vignette(color: Color, inner: float) -> TextureRect:
 	return r
 
 
-func _stat(parent: Control, caption: String, color: Color) -> Label:
+func _stat(parent: Control, caption: String, color: Color, icon_name := "") -> Label:
 	var p := UiKit.pill(8)
-	p.custom_minimum_size.x = 104
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", -8)
+	p.custom_minimum_size = Vector2(104, 84)
 	var b := UiKit.label("0", 34, color, true)
-	v.add_child(b)
-	v.add_child(UiKit.label(caption, 20, Color(UiKit.INK, 0.8)))
-	p.add_child(v)
+	if icon_name != "":
+		var h := HBoxContainer.new()
+		h.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_theme_constant_override("separation", 2)
+		h.add_child(UiKit.icon(icon_name, 32, color))
+		h.add_child(b)
+		p.add_child(h)
+	else:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -8)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(b)
+		v.add_child(UiKit.label(caption, 20, Color(UiKit.INK, 0.8)))
+		p.add_child(v)
 	parent.add_child(p)
-	return b
-
-
-func _pill_button(text: String, size: int) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.theme_type_variation = &"PillButton"
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(84, 84)
-	b.add_theme_font_size_override("font_size", size)
 	return b
 
 
@@ -240,7 +263,8 @@ func blocks(p: Vector2) -> bool:
 
 
 func set_view_label(fp: bool) -> void:
-	_view_btn.text = "من الخلف" if fp else "بعيني"
+	# الأيقونة تُظهر المنظور الذي ستنتقل إليه
+	(_view_btn.get_child(0) as Icon).icon = "camera" if fp else "eye"
 
 
 func reset(w: GameWorld) -> void:
@@ -250,6 +274,7 @@ func reset(w: GameWorld) -> void:
 	_hurt.modulate.a = 0.0
 	_danger.modulate.a = 0.0
 	_last = ""
+	_hazard.visible = false
 	set_view_label(SaveData.data.view == "fp")
 
 
@@ -282,6 +307,8 @@ func update_from(w: GameWorld, t: float) -> void:
 		_rescue.scale = Vector2.ONE * (1.0 + 0.08 * absf(sin(t * 4.5)) if hot else 1.0)
 		_rescue.modulate = Color(1.3, 1.3, 1.3) if hot and fmod(t, 0.7) < 0.35 else Color.WHITE
 
+	_update_hazard(w, t)
+
 	# النصوص تتغيّر فقط عند الحاجة (توفير للأداء)
 	var spd := roundi(w.speed * 3.6)
 	var pr := roundi(w.progress() * 100.0)
@@ -291,15 +318,36 @@ func update_from(w: GameWorld, t: float) -> void:
 	_last = key
 	_score.text = str(w.score)
 	_charges.text = str(SaveData.charges)
-	_dist.text = "القرية %d م" % roundi(w.village_dist)
-	_speed.text = "%d كم/س" % spd
+	_dist.text = tr("HUD_VILLAGE") % roundi(w.village_dist)
+	_speed.text = tr("HUD_KMH") % spd
 	_band.text = w.band_name()
-	_alt_m.text = "%d م" % roundi(w.pos.y)
+	_alt_m.text = tr("HUD_M") % roundi(w.pos.y)
 	_prog.value = pr
 	_prog_pct.text = "%d%%" % pr
-	_rescue.text = "أنقذني بشحنة (%d)" % SaveData.charges
+	_rescue.text = "%s (%d)" % [tr("HUD_RESCUE"), SaveData.charges]
 	if w.combo >= 4:
-		_combo.text = "سلسلة ×%d  (%d)" % [mini(5, 1 + w.combo / 4), w.combo]
+		_combo.text = "%s  (%d)" % [tr("HUD_COMBO") % mini(5, 1 + w.combo / 4), w.combo]
 		_combo.modulate.a = 1.0
 	else:
 		_combo.modulate.a = 0.0
+
+
+func _update_hazard(w: GameWorld, t: float) -> void:
+	var info := w.hazard_info()
+	_hazard.visible = not info.is_empty()
+	if info.is_empty():
+		return
+	if info.kind == "wind":
+		_hazard_icon.icon = "arrow"
+		_hazard_icon.pivot_offset = _hazard_icon.size / 2.0
+		_hazard_icon.rotation = info.angle
+		_hazard_icon.color = UiKit.CYAN
+		_hazard_text.text = tr("HUD_WIND")
+		var flash: bool = info.warning and fmod(t, 0.4) < 0.2
+		_hazard.modulate = Color(1.4, 1.4, 1.4) if flash else Color.WHITE
+	else:
+		_hazard_icon.icon = "bat"
+		_hazard_icon.rotation = 0.0
+		_hazard_icon.color = UiKit.RED
+		_hazard_text.text = tr("HUD_BATS")
+		_hazard.modulate = Color(1.3, 1.1, 1.1) if fmod(t, 0.5) < 0.25 else Color.WHITE
