@@ -35,14 +35,14 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - uses: android-actions/setup-android@v3
 
       - name: Android SDK packages
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0"
 
       - name: Cache Godot
         uses: actions/cache@v4
@@ -76,21 +76,6 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOS
           done
-
-      - name: Google Play Billing plugin
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p /tmp/billing && cd /tmp/billing
-          gh release download --repo godot-sdk-integrations/godot-google-play-billing --pattern '*.zip'
-          for z in *.zip; do unzip -oq "$z"; done
-          SRC=$(dirname "$(find . -path '*addons/GodotGooglePlayBilling/plugin.cfg' | head -1)")
-          test -n "$SRC" && test "$SRC" != "."
-          mkdir -p "$GITHUB_WORKSPACE/addons"
-          cp -r "$SRC" "$GITHUB_WORKSPACE/addons/GodotGooglePlayBilling"
-          test -f "$GITHUB_WORKSPACE/addons/GodotGooglePlayBilling/BillingClient.gd"
-          cd "$GITHUB_WORKSPACE"
-          printf '\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg")\n' >> project.godot
 
       - name: Import project
         run: godot --headless --path . --import

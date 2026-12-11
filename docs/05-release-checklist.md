@@ -11,7 +11,7 @@
 
 ## Google Play Billing
 
-- [ ] Plugin installed at `addons/GodotGooglePlayBilling/` and enabled
+- [x] Plugin installed at `addons/GodotGooglePlayBilling/` (v3.3.0, built from source) and enabled
 - [ ] Export: Gradle build ON, Internet + Vibrate permissions, final package name
 - [ ] Play Console products `charges_5`, `charges_15`, `charges_40` exist, are **active**, type consumable
 - [ ] Internal testing track: a license tester buys each pack → charges arrive once
@@ -30,7 +30,7 @@
 ## Build on GitHub Actions
 
 `.github/workflows/android-release.yml` builds the signed AAB on every push to `main` (and on tags `v*`, which also make a GitHub release).
-It installs Godot, the export templates, the Android SDK and the billing plugin, runs the unit tests, then exports and verifies the signature.
+It installs Godot, the export templates and the Android SDK (the billing plugin is committed in `addons/`), runs the unit tests, then exports and verifies the signature.
 Needs three repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`.
 Download the AAB from the run's *Artifacts*.
 

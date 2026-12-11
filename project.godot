@@ -55,3 +55,7 @@ environment/defaults/default_clear_color=Color(0.047, 0.149, 0.129, 1)
 
 locale/translations=PackedStringArray("res://assets/i18n/strings.en.translation", "res://assets/i18n/strings.ar.translation")
 locale/fallback="en"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg")
