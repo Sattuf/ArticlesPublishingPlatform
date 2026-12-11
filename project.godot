@@ -20,6 +20,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 SaveData="*res://src/autoload/save_data.gd"
+Store="*res://src/autoload/store.gd"
+Daily="*res://src/autoload/daily.gd"
 Sfx="*res://src/autoload/sfx.gd"
 Game="*res://src/autoload/game.gd"
 

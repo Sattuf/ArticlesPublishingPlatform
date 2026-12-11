@@ -25,6 +25,8 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--autotest" in args:
 		add_child(load("res://tools/auto_test.gd").new())
+	elif "--unit" in args:
+		add_child(load("res://tools/unit_tests.gd").new())
 	elif "--shots" in args:
 		add_child(load("res://tools/screenshots.gd").new())
 

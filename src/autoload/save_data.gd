@@ -7,8 +7,10 @@ signal changed
 
 const PATH := "user://save.json"
 const LEVELS := 10
+const VERSION := 2
 
 var data: Dictionary = {}
+var path := PATH  ## tests point this to a scratch file
 
 
 func _ready() -> void:
@@ -17,48 +19,64 @@ func _ready() -> void:
 
 func _defaults() -> Dictionary:
 	return {
-		"version": 1,
+		"version": VERSION,
 		"stars": {},
 		"best": {},
 		"charges": 3,
 		"skin": 0,
 		"view": "tp",
 		"last_world": 0,
-		"settings": {"quality": 1, "sound": true, "music": true, "vibration": true},
+		"settings": {"quality": 1, "sound": true, "music": true, "vibration": true,
+			"language": _default_language(), "fps": 60, "adaptive": true},
+		"daily": {"last_claim": "", "streak": 0},
+		"store": {"tokens": [], "pending": []},
+		"stats": {"plays": 0, "wins": 0, "revives": 0, "charges_bought": 0},
 	}
 
 
+func _default_language() -> String:
+	return "ar" if OS.get_locale_language() == "ar" else "en"
+
+
 func load_game() -> void:
-	data = _defaults()
-	if not FileAccess.file_exists(PATH):
-		return
-	var f := FileAccess.open(PATH, FileAccess.READ)
-	if f == null:
-		return
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	data = load_from_text(FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "")
+
+
+## يقرأ نص الحفظ ويرقّيه للإصدار الحالي (منفصلة لتسهيل الاختبار).
+func load_from_text(text: String) -> Dictionary:
+	var d := _defaults()
+	if text.is_empty():
+		return d
+	var parsed: Variant = JSON.parse_string(text)
 	if not parsed is Dictionary:
-		push_warning("ملف الحفظ تالف، بدأنا من جديد")
-		return
+		push_warning("Save file is damaged, starting fresh")
+		return d
+	var old_version := int((parsed as Dictionary).get("version", 1))
 	for k: String in parsed:
-		if not data.has(k):
+		if not d.has(k) or k == "version":
 			continue
-		if data[k] is Dictionary and parsed[k] is Dictionary:
-			(data[k] as Dictionary).merge(parsed[k], true)
-		else:
-			data[k] = parsed[k]
+		if d[k] is Dictionary and parsed[k] is Dictionary:
+			(d[k] as Dictionary).merge(parsed[k], true)
+		elif typeof(d[k]) == typeof(parsed[k]) or (d[k] is int and parsed[k] is float):
+			d[k] = parsed[k]
+	if old_version < 2:
+		# الإصدار 1 (الخطوة الأولى) كان عربياً فقط: نُبقي العربية لمن لعب سابقاً.
+		d.settings.language = "ar"
+	d.version = VERSION
+	return d
 
 
 func save_game() -> void:
-	var tmp := PATH + ".tmp"
+	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_warning("تعذّر الحفظ")
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
-	if DirAccess.rename_absolute(tmp, PATH) != OK:
-		DirAccess.remove_absolute(PATH)
-		DirAccess.rename_absolute(tmp, PATH)
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		DirAccess.remove_absolute(path)
+		DirAccess.rename_absolute(tmp, path)
 	changed.emit()
 
 
@@ -122,6 +140,10 @@ var charges: int:
 
 func setting(key: String) -> Variant:
 	return data.settings.get(key)
+
+
+func add_stat(key: String, n := 1) -> void:
+	data.stats[key] = int(data.stats.get(key, 0)) + n
 
 
 func set_setting(key: String, value: Variant) -> void:
