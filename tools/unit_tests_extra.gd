@@ -62,7 +62,7 @@ func run(u: Node) -> void:
 	u.check(no_voice.is_empty(), "every cheer exists in both languages %s" % str(no_voice))
 	var nasheed: AudioStream = load(Sfx.NASHEED)
 	u.check(nasheed is AudioStreamOggVorbis and nasheed.get_length() > 30.0, "vocal background loads")
-	u.check(SaveData._defaults().settings.voices == true and SaveData._defaults().settings.music_style == 0, "cheers on and vocals by default")
+	u.check(SaveData._defaults().settings.sound == true and not SaveData._defaults().settings.has("music"), "one sound switch, on by default")
 	TranslationServer.set_locale(Game.language())
 
 

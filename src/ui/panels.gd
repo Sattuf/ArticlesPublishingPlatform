@@ -317,18 +317,10 @@ static func settings_screen(parent: Control, cb: Dictionary) -> void:
 	v.add_child(UiKit.start_label(T("SET_FPS_HINT"), 22, UiKit.SUB, false, true))
 
 	_section(v, T("SET_SOUND"), "play")
-	v.add_child(_toggle_row(T("SET_SOUND"), "sound"))
-	v.add_child(_toggle_row(T("SET_MUSIC"), "music"))
-	var styles := []
-	for k in Sfx.MUSIC_STYLES:
-		styles.append(T(k))
-	v.add_child(_segment(styles, int(SaveData.setting("music_style")), func(i: int):
-		SaveData.set_setting("music_style", i)
-		Game.apply_settings()))
-	v.add_child(_toggle_row(T("SET_VOICES"), "voices", func(on: bool):
+	v.add_child(_toggle_row(T("SET_SOUND"), "sound", func(on: bool):
 		if on:
 			Sfx.voice("go", 1.0, true)))
-	v.add_child(UiKit.start_label(T("SET_VOICES_HINT"), 22, UiKit.SUB, false, true))
+	v.add_child(UiKit.start_label(T("SET_SOUND_HINT"), 22, UiKit.SUB, false, true))
 	v.add_child(_toggle_row(T("SET_VIBRATION"), "vibration", func(on: bool):
 		if on:
 			Game.vibrate(60)))

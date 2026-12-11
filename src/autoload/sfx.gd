@@ -1,30 +1,23 @@
 extends Node
 ## الأصوات والموسيقى والهتافات.
 ## - المؤثرات (نغمات وأصوات كوميدية) تُصنع بالكود.
-## - الخلفية: آهات بلا آلات (ملف assets/music/nasheed.ogg يصنعه tools/make_nasheed.py)
-##   أو اللحن القديم المصنوع بالكود.
+## - الخلفية: آهات بلا آلات (ملف assets/music/nasheed.ogg يصنعه tools/make_nasheed.py).
 ## - الهتافات البشرية ("يلا يلا!"، "Go go!") ملفات في assets/voice/<اللغة>/.
+## زر واحد في الإعدادات ("الأصوات") يشغّل أو يطفئ كل ذلك معاً.
 
 enum Wave { SINE, SQUARE, SAW, TRIANGLE }
 
 const RATE := 22050
-const MUSIC_RATE := 16000
 
 var _cache := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
 var sound_on := true
-var music_on := true
-var voices_on := true
-var music_style := 0          ## 0 = آهات (نشيد بلا آلات)، 1 = لحن
-var _music_task := -1
-var _melody: AudioStreamWAV
 var _voice: AudioStreamPlayer
 var _voice_cache := {}
 var _last_voice := -100.0
 
-const MUSIC_STYLES := ["MUSIC_VOCAL", "MUSIC_MELODY"]
 const NASHEED := "res://assets/music/nasheed.ogg"
 ## أسماء الهتافات المتوفرة (لكل لغة نفس الأسماء).
 const VOICES := ["go", "comeon", "great", "excellent", "nice", "wow", "oh", "laugh"]
@@ -43,17 +36,11 @@ func _ready() -> void:
 		_players.append(p)
 	_music = AudioStreamPlayer.new()
 	_music.bus = "Music"
-	_music.volume_db = -10.0
 	add_child(_music)
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = "Voice"
 	_voice.volume_db = 0.0
 	add_child(_voice)
-
-
-func _exit_tree() -> void:
-	if _music_task != -1:
-		WorkerThreadPool.wait_for_task_completion(_music_task)
 
 
 func _ensure_bus(bus_name: String) -> void:
@@ -65,47 +52,25 @@ func _ensure_bus(bus_name: String) -> void:
 	AudioServer.set_bus_send(i, "Master")
 
 
-func set_enabled(sound: bool, music: bool, voices := true, style := 0) -> void:
-	sound_on = sound
-	music_on = music
-	voices_on = voices
-	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"), not sound)
-	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), not music)
-	AudioServer.set_bus_mute(AudioServer.get_bus_index("Voice"), not voices)
-	style = clampi(style, 0, MUSIC_STYLES.size() - 1)
-	if style != music_style or _music.stream == null:
-		music_style = style
-		_load_music()
-	elif music and _music.stream and not _music.playing:
-		_music.play()
-
-
-func _load_music() -> void:
-	if music_style == 0:
+## زر "الأصوات": يشغّل أو يطفئ المؤثرات والهتافات والآهات معاً.
+func set_enabled(on: bool) -> void:
+	sound_on = on
+	for bus in ["SFX", "Music", "Voice"]:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), not on)
+	if _music.stream == null:
 		var s: AudioStream = load(NASHEED)
 		if s is AudioStreamOggVorbis:
 			(s as AudioStreamOggVorbis).loop = true
 		_music.volume_db = -8.0
-		_start_music(s)
-	elif _melody:
-		_music.volume_db = -10.0
-		_start_music(_melody)
-	elif _music_task == -1:
-		# اللحن يُصنع في خيط جانبي حتى لا يتأخر شيء.
-		_music_task = WorkerThreadPool.add_task(_build_music)
-
-
-func _start_music(s: AudioStream) -> void:
-	_music.stop()
-	_music.stream = s
-	if music_on and s:
+		_music.stream = s
+	if on and _music.stream and not _music.playing:
 		_music.play()
 
 
 ## هتاف بشري قصير. chance احتمال التشغيل (لتنويع التكرار).
 ## force يتجاوز الفاصل الزمني (للأحداث المهمة مثل الفوز).
 func voice(name: String, chance := 1.0, force := false) -> void:
-	if not voices_on or randf() > chance:
+	if not sound_on or randf() > chance:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if not force and now - _last_voice < VOICE_GAP:
@@ -271,64 +236,3 @@ func _make_tone(freq: float, dur: float, wave: int, vol: float) -> AudioStreamWA
 	w.stereo = false
 	w.data = bytes
 	return w
-
-
-# ---------- اللحن الهادئ القديم (خيار "لحن" في الإعدادات) ----------
-
-func _build_music() -> void:
-	var bpm := 92.0
-	var beat := 60.0 / bpm
-	var bars := 8
-	var n := int(bars * 4 * beat * MUSIC_RATE)
-	var buf := PackedFloat32Array()
-	buf.resize(n)
-	# تتابع الأوتار: ري، سي صغير، صول، لا (مرتين).
-	var chords := [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]]
-	var arp := [0, 1, 2, 1, 2, 0, 1, 2]
-	for bar in bars:
-		var ch: Array = chords[bar % 4]
-		var bar_start := bar * 4 * beat
-		_note(buf, n, _midi(ch[0] - 24), bar_start, 2.2, 0.16, 0.0)
-		for k in 8:
-			var m: int = ch[arp[k]] + (12 if k == 4 and bar % 2 == 1 else 0)
-			_note(buf, n, _midi(m), bar_start + k * beat * 0.5, 0.9, 0.07, 0.35)
-	var peak := 0.001
-	for v in buf:
-		peak = maxf(peak, absf(v))
-	var bytes := PackedByteArray()
-	bytes.resize(n * 2)
-	for i in n:
-		bytes.encode_s16(i * 2, int(buf[i] / peak * 0.6 * 32767.0))
-	call_deferred("_set_music", bytes, n)
-
-
-func _midi(m: int) -> float:
-	return 440.0 * pow(2.0, (m - 69) / 12.0)
-
-
-func _note(buf: PackedFloat32Array, n: int, freq: float, start: float, length: float, vol: float, harm: float) -> void:
-	var s0 := int(start * MUSIC_RATE)
-	var len_s := int(length * MUSIC_RATE)
-	var step := TAU * freq / MUSIC_RATE
-	for i in len_s:
-		var t := float(i) / MUSIC_RATE
-		var env := exp(-t * 3.2 / length) * minf(1.0, t / 0.01)
-		var x := i * step
-		var idx := (s0 + i) % n
-		buf[idx] += (sin(x) + harm * sin(x * 2.0)) * env * vol
-
-
-func _set_music(bytes: PackedByteArray, n: int) -> void:
-	var w := AudioStreamWAV.new()
-	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = MUSIC_RATE
-	w.stereo = false
-	w.data = bytes
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_begin = 0
-	w.loop_end = n
-	_melody = w
-	_music_task = -1
-	if music_style == 1:
-		_music.volume_db = -10.0
-		_start_music(w)
