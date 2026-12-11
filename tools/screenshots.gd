@@ -110,7 +110,6 @@ func _run() -> void:
 		o.kind = k
 		o.alive = true
 		(o.node as Node3D).visible = true
-		(o.core as MeshInstance3D).mesh = world.orbs._ruby if k == Orbs.RUBY else world.orbs._gem
 		(o.core as MeshInstance3D).material_override = world.orbs._core_mats[k]
 		(o.halo as MeshInstance3D).material_override = world.orbs._halo_mats[k]
 		(o.node as Node3D).position = world.pos + world.fwd() * 16.0 + r * (k - 2) * 3.2 + Vector3(0, 1.5, 0)

@@ -29,11 +29,16 @@
     <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.45"/>
   </filter>
   <clipPath id="tile"><rect width="1024" height="1024" rx="224"/></clipPath>
-<filter id="gemglow_sapphire" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/><feFlood flood-color="#3d8bff" flood-opacity="0.85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="gemglow_emerald" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/><feFlood flood-color="#22e07a" flood-opacity="0.85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="gemglow_amethyst" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/><feFlood flood-color="#b45cff" flood-opacity="0.85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="gemglow_gold" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/><feFlood flood-color="#ffc93c" flood-opacity="0.85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="gemglow_ruby" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/><feFlood flood-color="#ff1f45" flood-opacity="0.85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="halo_sapphire"><stop offset="0" stop-color="#1a4dff" stop-opacity="0.9"/><stop offset="0.45" stop-color="#1a4dff" stop-opacity="0.45"/><stop offset="1" stop-color="#1a4dff" stop-opacity="0"/></radialGradient>
+<radialGradient id="orb_sapphire" cx="0.4" cy="0.38" r="0.65"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#9fc0ff"/><stop offset="1" stop-color="#1a4dff"/></radialGradient>
+<radialGradient id="halo_emerald"><stop offset="0" stop-color="#14e048" stop-opacity="0.9"/><stop offset="0.45" stop-color="#14e048" stop-opacity="0.45"/><stop offset="1" stop-color="#14e048" stop-opacity="0"/></radialGradient>
+<radialGradient id="orb_emerald" cx="0.4" cy="0.38" r="0.65"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#a8ffbd"/><stop offset="1" stop-color="#14e048"/></radialGradient>
+<radialGradient id="halo_amethyst"><stop offset="0" stop-color="#a43cff" stop-opacity="0.9"/><stop offset="0.45" stop-color="#a43cff" stop-opacity="0.45"/><stop offset="1" stop-color="#a43cff" stop-opacity="0"/></radialGradient>
+<radialGradient id="orb_amethyst" cx="0.4" cy="0.38" r="0.65"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#e2bfff"/><stop offset="1" stop-color="#a43cff"/></radialGradient>
+<radialGradient id="halo_gold"><stop offset="0" stop-color="#ffaa00" stop-opacity="0.9"/><stop offset="0.45" stop-color="#ffaa00" stop-opacity="0.45"/><stop offset="1" stop-color="#ffaa00" stop-opacity="0"/></radialGradient>
+<radialGradient id="orb_gold" cx="0.4" cy="0.38" r="0.65"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#fff0a0"/><stop offset="1" stop-color="#ffaa00"/></radialGradient>
+<radialGradient id="halo_ruby"><stop offset="0" stop-color="#ff0a30" stop-opacity="0.9"/><stop offset="0.45" stop-color="#ff0a30" stop-opacity="0.45"/><stop offset="1" stop-color="#ff0a30" stop-opacity="0"/></radialGradient>
+<radialGradient id="orb_ruby" cx="0.4" cy="0.38" r="0.65"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#ff98a8"/><stop offset="1" stop-color="#ff0a30"/></radialGradient>
 </defs>
 <g clip-path="url(#tile)">
 <rect width="1024" height="1024" fill="url(#sky)"/>
@@ -537,61 +542,11 @@
 <path d="M700 404 L752 420 L700 434 Z" fill="#ff8a3c" stroke="#5a2a00" stroke-opacity="0.45" stroke-width="4" stroke-linejoin="round"/>
 <path d="M700 420 L752 420 L700 434 Z" fill="#e8693a"/>
 <circle cx="680" cy="404" r="11" fill="#14231f"/><circle cx="684" cy="400" r="4" fill="#ffffff"/>
-<g filter="url(#gemglow_sapphire)">
-<polygon points="542.5,674.3 570.8,669.1 588.9,681.1 565.4,719.5 529.8,691.8" fill="#3d8bff"/>
-<polygon points="542.5,674.3 570.8,669.1 567.6,685.0 551.1,688.0" fill="#bfe0ff"/>
-<polygon points="542.5,674.3 551.1,688.0 529.8,691.8" fill="#bfe0ff" opacity="0.85"/>
-<polygon points="570.8,669.1 588.9,681.1 567.6,685.0" fill="#3d8bff" opacity="0.55"/>
-<polygon points="529.8,691.8 551.1,688.0 565.4,719.5" fill="#3d8bff" opacity="0.9"/>
-<polygon points="551.1,688.0 567.6,685.0 565.4,719.5" fill="#bfe0ff"/>
-<polygon points="567.6,685.0 588.9,681.1 565.4,719.5" fill="#173f9e"/>
-<polygon points="542.5,674.3 570.8,669.1 588.9,681.1 565.4,719.5 529.8,691.8" fill="none" stroke="#1a0f00" stroke-opacity="0.35" stroke-width="1.8" stroke-linejoin="round"/>
-<circle cx="550.4" cy="678.9" r="2.7" fill="#ffffff" opacity="0.9"/>
-</g>
-<g filter="url(#gemglow_emerald)">
-<polygon points="632.2,664.2 664.3,658.3 684.7,671.9 658.1,715.5 617.8,684.1" fill="#22e07a"/>
-<polygon points="632.2,664.2 664.3,658.3 660.6,676.3 641.9,679.7" fill="#c4ffd9"/>
-<polygon points="632.2,664.2 641.9,679.7 617.8,684.1" fill="#c4ffd9" opacity="0.85"/>
-<polygon points="664.3,658.3 684.7,671.9 660.6,676.3" fill="#22e07a" opacity="0.55"/>
-<polygon points="617.8,684.1 641.9,679.7 658.1,715.5" fill="#22e07a" opacity="0.9"/>
-<polygon points="641.9,679.7 660.6,676.3 658.1,715.5" fill="#c4ffd9"/>
-<polygon points="660.6,676.3 684.7,671.9 658.1,715.5" fill="#0b7a3e"/>
-<polygon points="632.2,664.2 664.3,658.3 684.7,671.9 658.1,715.5 617.8,684.1" fill="none" stroke="#1a0f00" stroke-opacity="0.35" stroke-width="2.0" stroke-linejoin="round"/>
-<circle cx="641.1" cy="669.5" r="3.1" fill="#ffffff" opacity="0.9"/>
-</g>
-<g filter="url(#gemglow_amethyst)">
-<polygon points="717.8,632.1 753.7,625.6 776.6,640.7 746.8,689.4 701.8,654.3" fill="#b45cff"/>
-<polygon points="717.8,632.1 753.7,625.6 749.7,645.6 728.7,649.4" fill="#f1d6ff"/>
-<polygon points="717.8,632.1 728.7,649.4 701.8,654.3" fill="#f1d6ff" opacity="0.85"/>
-<polygon points="753.7,625.6 776.6,640.7 749.7,645.6" fill="#b45cff" opacity="0.55"/>
-<polygon points="701.8,654.3 728.7,649.4 746.8,689.4" fill="#b45cff" opacity="0.9"/>
-<polygon points="728.7,649.4 749.7,645.6 746.8,689.4" fill="#f1d6ff"/>
-<polygon points="749.7,645.6 776.6,640.7 746.8,689.4" fill="#5a1f9e"/>
-<polygon points="717.8,632.1 753.7,625.6 776.6,640.7 746.8,689.4 701.8,654.3" fill="none" stroke="#1a0f00" stroke-opacity="0.35" stroke-width="2.3" stroke-linejoin="round"/>
-<circle cx="727.8" cy="638.0" r="3.4" fill="#ffffff" opacity="0.9"/>
-</g>
-<g filter="url(#gemglow_gold)">
-<polygon points="793.5,582.0 833.2,574.8 858.4,591.5 825.5,645.3 775.8,606.6" fill="#ffc93c"/>
-<polygon points="793.5,582.0 833.2,574.8 828.7,596.9 805.5,601.1" fill="#fff4b0"/>
-<polygon points="793.5,582.0 805.5,601.1 775.8,606.6" fill="#fff4b0" opacity="0.85"/>
-<polygon points="833.2,574.8 858.4,591.5 828.7,596.9" fill="#ffc93c" opacity="0.55"/>
-<polygon points="775.8,606.6 805.5,601.1 825.5,645.3" fill="#ffc93c" opacity="0.9"/>
-<polygon points="805.5,601.1 828.7,596.9 825.5,645.3" fill="#fff4b0"/>
-<polygon points="828.7,596.9 858.4,591.5 825.5,645.3" fill="#c27a00"/>
-<polygon points="793.5,582.0 833.2,574.8 858.4,591.5 825.5,645.3 775.8,606.6" fill="none" stroke="#1a0f00" stroke-opacity="0.35" stroke-width="2.5" stroke-linejoin="round"/>
-<circle cx="804.5" cy="588.5" r="3.8" fill="#ffffff" opacity="0.9"/>
-</g>
-<g filter="url(#gemglow_ruby)">
-<polygon points="859.8,495.5 918.4,484.9 955.7,509.6 907.1,589.0 833.7,531.8" fill="#ff1f45"/>
-<polygon points="859.8,495.5 918.4,484.9 911.7,517.6 877.6,523.8" fill="#ffd0d6"/>
-<polygon points="859.8,495.5 877.6,523.8 833.7,531.8" fill="#ffd0d6" opacity="0.85"/>
-<polygon points="918.4,484.9 955.7,509.6 911.7,517.6" fill="#ff1f45" opacity="0.55"/>
-<polygon points="833.7,531.8 877.6,523.8 907.1,589.0" fill="#ff1f45" opacity="0.9"/>
-<polygon points="877.6,523.8 911.7,517.6 907.1,589.0" fill="#ff6a80"/>
-<polygon points="911.7,517.6 955.7,509.6 907.1,589.0" fill="#8f0a22"/>
-<polygon points="859.8,495.5 918.4,484.9 955.7,509.6 907.1,589.0 833.7,531.8" fill="none" stroke="#1a0f00" stroke-opacity="0.35" stroke-width="3.7" stroke-linejoin="round"/>
-<circle cx="876.1" cy="505.2" r="5.6" fill="#ffffff" opacity="0.9"/>
-</g>
+<circle cx="560.0" cy="690.0" r="63.0" fill="url(#halo_sapphire)"/><circle cx="560.0" cy="690.0" r="25.5" fill="url(#orb_sapphire)"/><circle cx="551.6" cy="681.0" r="6.0" fill="#ffffff" opacity="0.85"/>
+<circle cx="652.0" cy="682.0" r="71.4" fill="url(#halo_emerald)"/><circle cx="652.0" cy="682.0" r="28.9" fill="url(#orb_emerald)"/><circle cx="642.5" cy="671.8" r="6.8" fill="#ffffff" opacity="0.85"/>
+<circle cx="740.0" cy="652.0" r="79.8" fill="url(#halo_amethyst)"/><circle cx="740.0" cy="652.0" r="32.3" fill="url(#orb_amethyst)"/><circle cx="729.4" cy="640.6" r="7.6" fill="#ffffff" opacity="0.85"/>
+<circle cx="818.0" cy="604.0" r="88.2" fill="url(#halo_gold)"/><circle cx="818.0" cy="604.0" r="35.7" fill="url(#orb_gold)"/><circle cx="806.2" cy="591.4" r="8.4" fill="#ffffff" opacity="0.85"/>
+<circle cx="896.0" cy="528.0" r="130.2" fill="url(#halo_ruby)"/><circle cx="896.0" cy="528.0" r="52.7" fill="url(#orb_ruby)"/><circle cx="878.6" cy="509.4" r="12.4" fill="#ffffff" opacity="0.85"/>
 </g></g>
 </g>
 <rect x="6" y="6" width="1012" height="1012" rx="220" fill="none" stroke="#ffc93c" stroke-opacity="0.55" stroke-width="12"/>

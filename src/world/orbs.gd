@@ -1,6 +1,6 @@
 class_name Orbs
 extends Node3D
-## جواهر الطاقة: 14 سلسلة × 5 جواهر تُعاد أمام اللاعب كلما تجاوزها.
+## جواهر الطاقة (كرات من نور): 14 سلسلة × 5 كرات تُعاد أمام اللاعب كلما تجاوزها.
 ## لكل سلسلة لون جوهرة: ياقوت أزرق (الأكثر) ثم زمرد ثم جمشت، وقيمتها تزيد بنفس الترتيب.
 ## وقد تحمل السلسلة جوهرة خاصة: ذهبية (+18 طاقة) أو ياقوت أحمر — أغلى وأقوى جوهرة: شحنة إنقاذ.
 ## 60% من المجموعات فوق القمم، 25% بين القمم، 15% قرب الأرض.
@@ -11,8 +11,8 @@ const PICK_R2 := 13.0
 enum { SAPPHIRE, EMERALD, AMETHYST, GOLD, RUBY }
 const KINDS := 5
 
-const CORE := [Color("#d8ecff"), Color("#c8ffd9"), Color("#f4d8ff"), Color("#fff2a0"), Color("#ffd0d6")]
-const HALO := [Color("#3d8bff"), Color("#22e07a"), Color("#b45cff"), Color("#ffb820"), Color("#ff1f45")]
+const CORE := [Color("#6f95ff"), Color("#6dff8f"), Color("#cf96ff"), Color("#ffdc6a"), Color("#ff5a72")]
+const HALO := [Color("#1a4dff"), Color("#14e048"), Color("#a43cff"), Color("#ffaa00"), Color("#ff0a30")]
 ## ما تعطيه كل جوهرة: طاقة ونقاط.
 const ENERGY := [6.0, 7.0, 9.0, 18.0, 20.0]
 const POINTS := [10, 12, 15, 50, 100]
@@ -23,28 +23,25 @@ var runner: GameWorld
 var groups: Array = []  # كل عنصر مصفوفة من 5 كرات (قواميس)
 var _core_mats: Array[StandardMaterial3D] = []
 var _halo_mats: Array[StandardMaterial3D] = []
-var _gem: Mesh
-var _ruby: Mesh
+var _sphere: Mesh
 var _bursts: Array[CPUParticles3D] = []
 var _burst_i := 0
 var _halos_on := true
 
 
 func _ready() -> void:
-	_gem = _cut_gem(0.62, 8)
-	_ruby = _cut_gem(0.95, 10)
+	_sphere = MeshKit.new().add(MeshKit.sphere(0.55, 12, 7), Transform3D.IDENTITY, Color.WHITE, false).commit()
 	for i in KINDS:
+		# كرة نور: قلب فاتح بلون الجوهرة وهالة ملوّنة حوله.
 		var m := StandardMaterial3D.new()
-		m.albedo_color = HALO[i]
+		m.albedo_color = CORE[i]
 		m.emission_enabled = true
 		m.emission = HALO[i]
-		m.emission_energy_multiplier = 0.7
-		m.metallic = 0.0
-		m.roughness = 0.55
-		m.specular = 0.25
+		m.emission_energy_multiplier = 1.4
+		m.roughness = 0.3
 		m.disable_fog = true
 		_core_mats.append(m)
-		_halo_mats.append(Mats.glow(HALO[i] * 0.85))
+		_halo_mats.append(Mats.glow(HALO[i] * 1.5))
 	var q := QuadMesh.new()
 	q.size = Vector2(1, 1)
 	for g in GROUPS:
@@ -53,7 +50,7 @@ func _ready() -> void:
 			var n := Node3D.new()
 			add_child(n)
 			var core := MeshInstance3D.new()
-			core.mesh = _gem
+			core.mesh = _sphere
 			core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(core)
 			var halo := MeshInstance3D.new()
@@ -75,27 +72,6 @@ func set_quality(q: Dictionary) -> void:
 	for os: Array in groups:
 		for o: Dictionary in os:
 			(o.halo as Node3D).visible = _halos_on
-
-
-## جوهرة مقطوعة (مثل الألماس): سطح علوي مسطّح، حزام، وقاعدة مدبّبة. وجوه مسطّحة تلمع.
-func _cut_gem(r: float, sides: int) -> Mesh:
-	var k := MeshKit.new()
-	var table := Vector3(0, r * 0.55, 0)
-	var culet := Vector3(0, -r * 1.05, 0)
-	var top: Array[Vector3] = []
-	var mid: Array[Vector3] = []
-	for i in sides:
-		var a := TAU * i / sides
-		var a2 := a + PI / sides
-		top.append(Vector3(cos(a2) * r * 0.55, r * 0.55, sin(a2) * r * 0.55))
-		mid.append(Vector3(cos(a) * r, r * 0.12, sin(a) * r))
-	for i in sides:
-		var j := (i + 1) % sides
-		k.tri(table, top[i], top[j], Color.WHITE)      # السطح العلوي
-		k.tri(top[i], mid[j], top[j], Color.WHITE)     # التاج
-		k.tri(top[i], mid[i], mid[j], Color.WHITE)
-		k.tri(mid[i], culet, mid[j], Color.WHITE)      # القاعدة
-	return k.commit()
 
 
 func reset() -> void:
@@ -134,11 +110,11 @@ func place_group(os: Array, dmin: float) -> void:
 		n.position = p
 		n.visible = true
 		var core: MeshInstance3D = o.core
-		core.mesh = _ruby if kind == RUBY else _gem
+		core.scale = Vector3.ONE * (1.5 if kind == RUBY else 1.0)
 		core.material_override = _core_mats[kind]
 		var halo: MeshInstance3D = o.halo
 		halo.material_override = _halo_mats[kind]
-		halo.scale = Vector3.ONE * (8.0 if kind == RUBY else (7.0 if kind == GOLD else 4.6))
+		halo.scale = Vector3.ONE * (10.0 if kind == RUBY else (8.5 if kind == GOLD else 6.5))
 		halo.visible = _halos_on
 	if runner.state == GameWorld.State.PLAY:
 		runner.spawned += PER
@@ -193,8 +169,8 @@ func animate(t: float, dt: float) -> void:
 			if not o.alive:
 				continue
 			var core: MeshInstance3D = o.core
-			core.scale = Vector3.ONE * (1.25 + 0.18 * sin(t * 5.0 + o.phase))
-			core.rotate_y(dt * (2.4 if o.kind == RUBY else 1.2))
+			var big := 1.6 if o.kind == RUBY else 1.0
+			core.scale = Vector3.ONE * big * (1.25 + 0.18 * sin(t * (7.0 if o.kind == RUBY else 5.0) + o.phase))
 
 
 func _gold_chance() -> float:
