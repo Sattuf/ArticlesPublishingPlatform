@@ -25,9 +25,9 @@ const RUNS := [
 	[1, 4, "info", "snow level 5 GATE (info only)"],
 	[2, 4, "info", "desert level 5 GATE (info only)"],
 ]
-const DIVE := RUNS.size()        # سقوط بلا شحنات: بطاقة الإنقاذ ثم السقوط
-const REVIVE := RUNS.size() + 1  # سقوط مع شحنات: نستخدم البطاقة
-const RESCUE := RUNS.size() + 2  # زر الإنقاذ العادي
+const DIVE := 7         # سقوط بلا شحنات: بطاقة الإنقاذ ثم السقوط (= عدد RUNS)
+const REVIVE := 8       # سقوط مع شحنات: نستخدم البطاقة
+const RESCUE := 9       # زر الإنقاذ العادي
 const LAST := RESCUE
 
 
@@ -145,7 +145,10 @@ func _autopilot() -> void:
 	var ang := world.compass_angle()
 	if best != Vector3.INF and world.village_dist > 150.0:
 		var rel := best - world.pos
-		ang = atan2(rel.x * -f.z + rel.z * f.x, rel.x * f.x + rel.z * f.z)
+		var orb_ang := atan2(rel.x * -f.z + rel.z * f.x, rel.x * f.x + rel.z * f.z)
+		# نطارد الكرة فقط إذا كانت تقريباً في طريق القرية (حتى لا ندور بلا نهاية)
+		if absf(wrapf(orb_ang - ang, -PI, PI)) < 0.7 or world.energy < 35.0:
+			ang = orb_ang
 		tgt_y = best.y
 	tgt_y = minf(tgt_y, world.ceiling - 2.0)
 	# تجنّب غيوم العاصفة القريبة أمامنا

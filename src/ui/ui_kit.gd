@@ -72,7 +72,7 @@ static func pill(pad := 10) -> PanelContainer:
 ## ترجع البطاقة (VBoxContainer) لتضيف فيها المحتوى.
 static func overlay(parent: Control, width := 660.0) -> VBoxContainer:
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.086, 0.075, 0.55)
+	dim.color = Color(0.02, 0.07, 0.062, 0.78)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(dim)
 	var scroll := ScrollContainer.new()
@@ -192,7 +192,7 @@ static func start_label(text: String, size := 28, color := INK, bold := false, w
 ## شاشة كاملة بعنوان وزر رجوع ومحتوى قابل للتمرير. ترجع المحتوى (VBoxContainer).
 static func screen(parent: Control, title: String, on_back: Callable, extra: Control = null) -> VBoxContainer:
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.086, 0.075, 0.72)
+	bg.color = Color(0.02, 0.07, 0.062, 0.97)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(bg)
 	var outer := VBoxContainer.new()

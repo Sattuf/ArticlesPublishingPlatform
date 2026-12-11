@@ -83,7 +83,7 @@ func refresh() -> void:
 func _pack(p: Dictionary) -> Control:
 	var best: bool = p.badge == "STORE_BEST"
 	var holder := VBoxContainer.new()
-	holder.add_theme_constant_override("separation", -14)
+	holder.add_theme_constant_override("separation", -2)
 	if p.badge != "":
 		var rb := HBoxContainer.new()
 		rb.add_theme_constant_override("separation", 0)
@@ -94,7 +94,6 @@ func _pack(p: Dictionary) -> Control:
 		rs.content_margin_right = 18
 		ribbon.add_theme_stylebox_override("panel", rs)
 		ribbon.add_child(UiKit.label(tr(p.badge), 22, UiKit.DARK if best else UiKit.INK, true))
-		ribbon.z_index = 1
 		rb.add_child(ribbon)
 		holder.add_child(rb)
 	var card := UiKit.inset(Color(1, 0.79, 0.24, 0.12) if best else Color(1, 1, 1, 0.06), 22, 30,

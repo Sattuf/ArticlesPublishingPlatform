@@ -214,7 +214,7 @@ func show_home() -> void:
 	if auto_daily and not _daily_shown and Daily.can_claim():
 		_daily_shown = true
 		get_tree().create_timer(0.7).timeout.connect(func():
-			if screen == "home" and _stack.is_empty():
+			if auto_daily and screen == "home" and _stack.is_empty():
 				show_daily())
 
 
