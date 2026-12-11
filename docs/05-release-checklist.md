@@ -19,6 +19,20 @@
 - [ ] Test card "declines" → error toast, no charges
 - [ ] Kill the app right after paying → reopen → charges delivered (restore on start)
 
+## Signing & upload (Play Console)
+
+- [ ] Godot → Export → Android: *Install Android Build Template* once, Gradle build ON, format **AAB**
+- [ ] Keystore → Release = `forestflyer-upload.jks`, user `upload` (kept outside Git; Godot saves it in `.godot/export_credentials.cfg`)
+- [ ] Export with **Export With Debug OFF** → `build/ForestFlyer.aab`
+- [ ] Play Console → app → *Play App Signing* on (Google keeps the app key; our key is only the upload key)
+- [ ] A release build without the billing plugin shows the store as unavailable (never the test store)
+
+## Refunds (what Google allows)
+
+- Players can ask Google for a refund in the first 48 hours; Google decides and the developer cannot turn this off.
+- After 48 hours refunds are the developer's choice (Order management in Play Console).
+- Charges are credited locally, so a refunded purchase keeps its charges. To take them back later we would need a server reading the Voided Purchases API.
+
 ## Device checks (mid-range phone)
 
 - [ ] 60 fps in all three worlds on Medium; Auto quality lowers if not

@@ -35,7 +35,14 @@ func _ready() -> void:
 		var p: Dictionary = c.duplicate()
 		p.price = c.fallback
 		products.append(p)
-	use_backend(PlayBackend.new() if PlayBackend.available() else TestBackend.new())
+	if PlayBackend.available():
+		use_backend(PlayBackend.new())
+	elif OS.is_debug_build():
+		use_backend(TestBackend.new())
+	else:
+		## نسخة النشر بلا إضافة Google Play: المتجر مغلق، ولا نستعمل المتجر التجريبي أبداً
+		## (وإلا حصل اللاعبون على الشحنات مجاناً).
+		_set_state(State.UNAVAILABLE)
 
 
 func use_backend(b: StoreBackend) -> void:
@@ -88,7 +95,7 @@ func is_pending(id: String) -> bool:
 ## عند عودة التطبيق من الخلفية: نتحقق من أي دفعة اكتملت أثناء غيابنا.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED:
-		if state == State.UNAVAILABLE:
+		if state == State.UNAVAILABLE and backend:
 			_set_state(State.CONNECTING)
 			backend.retry()
 		else:
