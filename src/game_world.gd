@@ -21,8 +21,7 @@ const DANGER_Y := 16.0
 const WIN_RADIUS := 30.0
 const JOY_RANGE := 100.0    ## كم بكسل تسحب إصبعك لتصل للحد الأقصى
 const DEAD_ZONE := 0.08     ## حركة صغيرة جداً في المنتصف لا تؤثر (رجفة الإصبع)
-const STEER_SMOOTH := 7.0   ## سرعة وصول الالتفاف للقيمة المطلوبة (أعلى = أسرع)
-const CLIMB_SMOOTH := 10.0
+const STEER_SMOOTH := 10.0  ## سرعة وصول الالتفاف للقيمة المطلوبة (أعلى = أسرع، 10 ≈ عُشر ثانية)
 const STEER_SENS := [0.75, 1.0, 1.3]  ## حساسية التحكم: منخفضة / متوسطة / عالية
 const CAM_BACK := 7.5
 const CAM_UP := 2.4
@@ -376,7 +375,7 @@ func _update_play(dt: float) -> void:
 	var tx := shape_input(clampf(in_x + k.x, -1.0, 1.0)) * steer_sensitivity()
 	var ty := shape_input(clampf(in_y + k.y, -1.0, 1.0))
 	sx += (clampf(tx, -1.3, 1.3) - sx) * minf(1.0, dt * STEER_SMOOTH)
-	sy += (ty - sy) * minf(1.0, dt * CLIMB_SMOOTH)
+	sy = ty  # الصعود منعّم أصلاً عبر السرعة العمودية vy
 	speed = 14.0 + 24.0 * ef
 	yaw -= sx * 1.25 * dt
 	var climb := 0.0
