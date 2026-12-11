@@ -8,7 +8,7 @@ config/name="Forest Flyer"
 config/name_localized={
 "ar": "طائر الغابة"
 }
-config/version="1.0.0"
+config/version="1.0.1"
 config/description="لعبة طيران فوق الغابة بحثاً عن القرية"
 run/main_scene="res://scenes/main.tscn"
 config/use_custom_user_dir=true

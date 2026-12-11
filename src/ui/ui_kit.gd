@@ -244,8 +244,13 @@ static func toast(parent: Control, text: String, color := INK, icon_name := "") 
 	h.add_theme_constant_override("separation", 10)
 	if icon_name != "":
 		h.add_child(icon(icon_name, 34, color))
-	var l := label(text, 28, color, true, true)
-	l.custom_minimum_size.x = 0
+	# عرض الرسالة = عرض نصها، وإذا طال النص يلتف على عرض ثابت (وإلا التفّ حرفاً حرفاً عمودياً)
+	var l := label(text, 28, color, true, false)
+	var max_w := 520.0 - (44.0 if icon_name != "" else 0.0)
+	var text_w := Game.font_bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	if text_w > max_w:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = max_w
 	h.add_child(l)
 	p.add_child(h)
 	var cc := CenterContainer.new()
