@@ -43,7 +43,7 @@ Ads SDK, accounts, any backend server.
 | Product IDs | `charges_5`, `charges_15`, `charges_40` (these must match Play Console exactly). |
 | Daily reward | Day 1: 1, Day 2: 1, Day 3: 2, Day 4: 1, Day 5: 2, Day 6: 2, Day 7: 4 charges. |
 | Starting charges | 3 |
-| Package name | `com.forestflyer.game` (placeholder; choose before the first upload, it can never change). |
+| Package name | `com.sattuf.forestflyer` (placeholder; choose before the first upload, it can never change). |
 
 ## Risks
 - **Billing without a server**: purchases are checked on the device only. This is acceptable for low-price

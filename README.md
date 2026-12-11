@@ -47,7 +47,7 @@
 3. **Project → Install Android Build Template** (مرة واحدة).
 4. **Project → Export → Android**:
    - فعّل **Use Gradle Build** (ضروري للإضافة).
-   - **Package / Unique Name**: اكتب اسم الحزمة النهائي (حالياً المقترح `com.forestflyer.game`؛ لا يمكن تغييره بعد النشر).
+   - **Package / Unique Name**: اكتب اسم الحزمة النهائي (حالياً المقترح `com.sattuf.forestflyer`؛ لا يمكن تغييره بعد النشر).
    - **Permissions**: فعّل **Internet** و**Vibrate**.
 5. في **Play Console** أنشئ 3 منتجات داخل التطبيق من نوع *Consumable* بهذه المعرّفات حرفياً:
 
