@@ -159,3 +159,5 @@ SKIN_7,Glacier,الجليدي
 SKIN_8,Desert sun,شمس الصحراء
 SKIN_9,Midnight,منتصف الليل
 AUTO_QUALITY,Graphics lowered for smoother play,خفّضنا الرسوم ليصبح اللعب أنعم
+SET_STEER,Steering sensitivity,حساسية التحكم
+SET_STEER_HINT,Choose Low if the flyer turns too quickly.,اختر «منخفضة» إذا كان الطائر يلتف بسرعة زائدة.

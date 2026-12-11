@@ -292,6 +292,11 @@ static func settings_screen(parent: Control, cb: Dictionary) -> void:
 	v.add_child(_segment(langs, Game.LANGUAGES.find(Game.language()), func(i: int):
 		Game.set_language(Game.LANGUAGES[i])))
 
+	_section(v, T("SET_STEER"), "arrow")
+	v.add_child(_segment([T("Q_LOW"), T("Q_MED"), T("Q_HIGH")], int(SaveData.setting("steer")), func(i: int):
+		SaveData.set_setting("steer", i)))
+	v.add_child(UiKit.start_label(T("SET_STEER_HINT"), 22, UiKit.SUB, false, true))
+
 	_section(v, T("SET_QUALITY"), "eye")
 	var qn := []
 	for q in Game.QUALITY:

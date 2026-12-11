@@ -19,7 +19,11 @@ const START_Y := 36.0
 const START_ENERGY := 75.0
 const DANGER_Y := 16.0
 const WIN_RADIUS := 30.0
-const JOY_RANGE := 70.0     ## كم بكسل تسحب إصبعك لتصل للحد الأقصى
+const JOY_RANGE := 100.0    ## كم بكسل تسحب إصبعك لتصل للحد الأقصى
+const DEAD_ZONE := 0.08     ## حركة صغيرة جداً في المنتصف لا تؤثر (رجفة الإصبع)
+const STEER_SMOOTH := 7.0   ## سرعة وصول الالتفاف للقيمة المطلوبة (أعلى = أسرع)
+const CLIMB_SMOOTH := 10.0
+const STEER_SENS := [0.75, 1.0, 1.3]  ## حساسية التحكم: منخفضة / متوسطة / عالية
 const CAM_BACK := 7.5
 const CAM_UP := 2.4
 const FOV_BASE := 54.0      ## زاوية الرؤية الأفقية (الشاشة طولية)
@@ -181,6 +185,8 @@ func start_level(w: int, l: int) -> void:
 	pitch = 0.0
 	roll = 0.0
 	vy = 0.0
+	sx = 0.0
+	sy = 0.0
 	energy = START_ENERGY
 	speed = 30.0
 	score = 0
@@ -366,8 +372,11 @@ func _process(delta: float) -> void:
 func _update_play(dt: float) -> void:
 	var ef := energy / 100.0
 	var k := _keys()
-	sx = clampf(in_x + k.x, -1.0, 1.0)
-	sy = clampf(in_y + k.y, -1.0, 1.0)
+	# التحكم: منطقة ميتة + منحنى (الحركات الصغيرة دقيقة) + تنعيم (انتقال سلس)
+	var tx := shape_input(clampf(in_x + k.x, -1.0, 1.0)) * steer_sensitivity()
+	var ty := shape_input(clampf(in_y + k.y, -1.0, 1.0))
+	sx += (clampf(tx, -1.3, 1.3) - sx) * minf(1.0, dt * STEER_SMOOTH)
+	sy += (ty - sy) * minf(1.0, dt * CLIMB_SMOOTH)
 	speed = 14.0 + 24.0 * ef
 	yaw -= sx * 1.25 * dt
 	var climb := 0.0
@@ -416,6 +425,20 @@ func _update_play(dt: float) -> void:
 	village_dist = Vector2(village_pos.x - pos.x, village_pos.z - pos.z).length()
 	if village_dist < WIN_RADIUS:
 		_finish(true)
+
+
+## يحوّل حركة الإصبع (-1..1) إلى قيمة التحكم: يتجاهل الرجفة الصغيرة،
+## ويجعل الحركات الصغيرة لطيفة والكبيرة قوية.
+static func shape_input(x: float) -> float:
+	var a := absf(x)
+	if a < DEAD_ZONE:
+		return 0.0
+	var v := (a - DEAD_ZONE) / (1.0 - DEAD_ZONE)
+	return signf(x) * (0.35 * v + 0.65 * v * v)
+
+
+func steer_sensitivity() -> float:
+	return STEER_SENS[clampi(int(SaveData.setting("steer")), 0, STEER_SENS.size() - 1)]
 
 
 func _damage(amount: float, text: String, color: Color, hurt_amount: float) -> void:

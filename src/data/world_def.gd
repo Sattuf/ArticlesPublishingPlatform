@@ -73,6 +73,9 @@ func level(i: int) -> LevelDef:
 		L.monster_speed += 2.0
 		L.gold_chance = 0.14
 		L.crystal_chance = 0.04
+	if w == 0 and i < 2:
+		# مساعدة خفيفة للاعب الجديد في أول مرحلتين: الطاقة تنفد أبطأ قليلاً
+		L.drain *= 0.85
 	configure_level(L)
 	return L
 

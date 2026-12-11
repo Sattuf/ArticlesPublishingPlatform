@@ -27,7 +27,7 @@ func _defaults() -> Dictionary:
 		"view": "tp",
 		"last_world": 0,
 		"settings": {"quality": 1, "sound": true, "music": true, "vibration": true,
-			"language": _default_language(), "fps": 60, "adaptive": true},
+			"language": _default_language(), "fps": 60, "adaptive": true, "steer": 1},
 		"daily": {"last_claim": "", "streak": 0},
 		"store": {"tokens": [], "pending": []},
 		"stats": {"plays": 0, "wins": 0, "revives": 0, "charges_bought": 0},

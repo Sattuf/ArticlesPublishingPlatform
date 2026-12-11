@@ -19,6 +19,12 @@ func run(u: Node) -> void:
 	u.check(Worlds.get_world(1).level(3).drain > Worlds.get_world(0).level(3).drain, "later worlds are harder")
 	u.check(Worlds.max_stars() == 90, "90 stars in total")
 
+	# التحكم
+	u.check(GameWorld.shape_input(0.05) == 0.0, "steering: dead zone ignores finger jitter")
+	u.check(GameWorld.shape_input(0.3) < 0.2 and GameWorld.shape_input(0.3) > 0.0, "steering: small moves are gentle")
+	u.check(is_equal_approx(GameWorld.shape_input(1.0), 1.0) and is_equal_approx(GameWorld.shape_input(-1.0), -1.0), "steering: full drag = full turn")
+	u.check(Worlds.get_world(0).level(0).drain < 4.0, "beginner help: level 1 drains slower")
+
 	# الترجمة: كل سطر له إنجليزي وعربي، وكل مفتاح في الكود موجود
 	var keys := {}
 	var f := FileAccess.open("res://assets/i18n/strings.csv", FileAccess.READ)
