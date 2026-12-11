@@ -32,6 +32,11 @@ func start() -> void:
 	client.start_connection()
 
 
+func retry() -> void:
+	if client:
+		client.start_connection()
+
+
 func query_prices(ids: PackedStringArray) -> void:
 	client.query_product_details(ids, 0)  # 0 = BillingClient.ProductType.INAPP
 

@@ -1,0 +1,46 @@
+# 05 — Release checklist & tech debt (step 2)
+
+## Before every release build
+
+- [ ] `godot --headless --import` then unit tests: `-- --unit` → `fails=0`
+- [ ] Autotest: `--fixed-fps 60 ... -- --autotest` → `DONE fails=0`
+- [ ] Screenshots in `en` and `ar` reviewed (`-- --shots <dir> --lang en|ar`); every `[perf]` line says `OK`
+- [ ] `application/config/version` bumped in `project.godot` (and Android version code in the export preset)
+- [ ] All new text has both `en` and `ar` in `assets/i18n/strings.csv` (unit test checks this)
+- [ ] Save schema changed? Bump `SaveData.VERSION` and add a migration + test in `tools/unit_tests.gd`
+
+## Google Play Billing
+
+- [ ] Plugin installed at `addons/GodotGooglePlayBilling/` and enabled
+- [ ] Export: Gradle build ON, Internet + Vibrate permissions, final package name
+- [ ] Play Console products `charges_5`, `charges_15`, `charges_40` exist, are **active**, type consumable
+- [ ] Internal testing track: a license tester buys each pack → charges arrive once
+- [ ] Test card "Slow test card, approves after a few minutes" → shows *pending*, charges arrive later (also after app restart)
+- [ ] Test card "declines" → error toast, no charges
+- [ ] Kill the app right after paying → reopen → charges delivered (restore on start)
+
+## Device checks (mid-range phone)
+
+- [ ] 60 fps in all three worlds on Medium; Auto quality lowers if not
+- [ ] 120 fps option on a 120 Hz phone
+- [ ] Notch / gesture bar: nothing hidden (safe area)
+- [ ] Home button during flight → paused on return; Back button closes panels, pauses, then quits from Home
+- [ ] Arabic: every screen right-to-left, no clipped text
+
+## Rollback plan
+
+- Play Console → Release → halt the staged rollout, or promote the previous release again.
+- Saves are forward-compatible only: a build must never lower `SaveData.VERSION`.
+- Purchases are consumed and credited locally; tokens are kept (last 50) so a re-sent purchase is never credited twice.
+
+## Tech debt (later)
+
+| Priority | Item | Why |
+|---|---|---|
+| High | Server-side purchase verification (optional) | Today purchases are trusted on device. Fine for a small game; add a backend if fraud appears. |
+| Medium | Real audio files (`.ogg`) instead of synthesized tones | Better feel; `Sfx.play()` is the only place to change. |
+| Medium | Autopilot loses gate levels | Expected (gates are hard), but a smarter bot could measure gate balance automatically. |
+| Medium | Wind/bat tuning from real players | Numbers come from the design doc, not playtests yet. |
+| Low | `Panels` is a large static class | Split into one file per panel if it keeps growing. |
+| Low | Icons drawn in code | Fine and light; swap for an SVG atlas if an artist joins. |
+| Low | Cloud save (Play Games) | Progress is device-local only. |

@@ -172,3 +172,8 @@ func _store_tests() -> void:
 	await _wait(0.7)
 	check(Store.busy_id == "", "store: free again")
 	check(not PlayBackend.available(), "store: play backend off on desktop")
+	Store._set_state(Store.State.UNAVAILABLE)
+	b.delay = 0.0
+	Store._notification(NOTIFICATION_APPLICATION_RESUMED)
+	await _wait()
+	check(Store.state == Store.State.READY, "store: reconnects after coming back")

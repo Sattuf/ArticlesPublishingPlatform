@@ -16,6 +16,11 @@ func start() -> void:
 	pass
 
 
+## إعادة المحاولة بعد انقطاع الاتصال.
+func retry() -> void:
+	pass
+
+
 func query_prices(_ids: PackedStringArray) -> void:
 	pass
 

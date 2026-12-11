@@ -88,7 +88,11 @@ func is_pending(id: String) -> bool:
 ## عند عودة التطبيق من الخلفية: نتحقق من أي دفعة اكتملت أثناء غيابنا.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED:
-		restore()
+		if state == State.UNAVAILABLE:
+			_set_state(State.CONNECTING)
+			backend.retry()
+		else:
+			restore()
 
 
 func _set_state(s: State) -> void:

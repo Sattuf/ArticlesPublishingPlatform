@@ -20,6 +20,10 @@ func start() -> void:
 	_later(func(): connected.emit())
 
 
+func retry() -> void:
+	start()
+
+
 func query_prices(ids: PackedStringArray) -> void:
 	var fake := {"charges_5": "$0.99", "charges_15": "$1.99", "charges_40": "$3.99"}
 	var list := []
