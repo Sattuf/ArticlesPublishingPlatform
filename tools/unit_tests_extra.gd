@@ -12,7 +12,7 @@ func run(u: Node) -> void:
 		var gate := w.level(4)
 		u.check(gate.is_gate and not normal.is_gate, "%s level 5 is a gate" % w.id)
 		u.check(gate.drain > normal.drain + 1.0 and gate.dist > normal.dist * 1.3, "%s gate is harder" % w.id)
-		u.check(gate.gold_chance < normal.gold_chance and gate.crystal_chance < normal.crystal_chance, "%s gate has fewer bonuses" % w.id)
+		u.check(gate.gold_chance < normal.gold_chance and gate.ruby_chance < normal.ruby_chance, "%s gate has fewer bonuses" % w.id)
 		u.check(w.level(9).is_gate, "%s level 10 is a gate" % w.id)
 	u.check(Worlds.get_world(1).level(0).wind > 0.0, "snow levels have wind")
 	u.check(Worlds.get_world(2).level(0).bats >= 3, "desert levels have bats")
@@ -53,15 +53,14 @@ func run(u: Node) -> void:
 	TranslationServer.set_locale("ar")
 	u.check(TranslationServer.translate("PLAY") == "العب", "Arabic translation loads")
 
-	# الأصوات: كل الهتافات موجودة باللغتين، والآهات تُحمَّل وتتكرر.
+	# الأصوات: كل الهتافات موجودة باللغتين.
 	var no_voice := []
 	for lang in ["en", "ar"]:
 		for v in Sfx.VOICES:
 			if not ResourceLoader.exists("res://assets/voice/%s/%s.ogg" % [lang, v]):
 				no_voice.append(lang + "/" + v)
 	u.check(no_voice.is_empty(), "every cheer exists in both languages %s" % str(no_voice))
-	var nasheed: AudioStream = load(Sfx.NASHEED)
-	u.check(nasheed is AudioStreamOggVorbis and nasheed.get_length() > 30.0, "vocal background loads")
+	u.check(not ResourceLoader.exists("res://assets/music"), "no background music in the game")
 	u.check(SaveData._defaults().settings.sound == true and not SaveData._defaults().settings.has("music"), "one sound switch, on by default")
 	TranslationServer.set_locale(Game.language())
 

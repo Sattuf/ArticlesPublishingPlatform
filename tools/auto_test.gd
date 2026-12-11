@@ -201,7 +201,7 @@ func _check(ok: bool, what: String) -> void:
 		fails += 1
 
 
-## اختبار دقيق: نضع كرة ذهبية وبلّورة أمام اللاعب مباشرة ونتأكد أنه يلتقطهما.
+## اختبار دقيق: نضع جوهرة ذهبية وياقوتة حمراء أمام اللاعب مباشرة ونتأكد أنه يلتقطهما.
 func _orb_pickup_test() -> void:
 	main._start(0, 0)
 	await get_tree().process_frame
@@ -209,7 +209,7 @@ func _orb_pickup_test() -> void:
 	var gold: Dictionary = os[0]
 	var cry: Dictionary = os[1]
 	gold.kind = Orbs.GOLD
-	cry.kind = Orbs.CRYSTAL
+	cry.kind = Orbs.RUBY
 	(gold.node as Node3D).position = world.pos + world.fwd() * 4.0
 	(cry.node as Node3D).position = world.pos + world.fwd() * 12.0
 	var e0 := world.energy
@@ -219,7 +219,7 @@ func _orb_pickup_test() -> void:
 		await get_tree().process_frame
 	_check(world.got >= 2, "orbs in the flight path are collected (got=%d)" % world.got)
 	_check(world.energy > e0, "gold orb added energy")
-	_check(SaveData.charges == c0 + 1, "crystal added a rescue charge")
+	_check(SaveData.charges == c0 + 1, "ruby added a rescue charge")
 	_check(world.score > 0, "orb gave points (%d)" % world.score)
 
 

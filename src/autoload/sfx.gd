@@ -1,9 +1,8 @@
 extends Node
-## الأصوات والموسيقى والهتافات.
+## الأصوات والهتافات.
 ## - المؤثرات (نغمات وأصوات كوميدية) تُصنع بالكود.
-## - الخلفية: آهات بلا آلات (ملف assets/music/nasheed.ogg يصنعه tools/make_nasheed.py).
 ## - الهتافات البشرية ("يلا يلا!"، "Go go!") ملفات في assets/voice/<اللغة>/.
-## زر واحد في الإعدادات ("الأصوات") يشغّل أو يطفئ كل ذلك معاً.
+## زر واحد في الإعدادات ("الأصوات") يشغّل أو يطفئ الاثنين معاً.
 
 enum Wave { SINE, SQUARE, SAW, TRIANGLE }
 
@@ -12,13 +11,11 @@ const RATE := 22050
 var _cache := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
-var _music: AudioStreamPlayer
 var sound_on := true
 var _voice: AudioStreamPlayer
 var _voice_cache := {}
 var _last_voice := -100.0
 
-const NASHEED := "res://assets/music/nasheed.ogg"
 ## أسماء الهتافات المتوفرة (لكل لغة نفس الأسماء).
 const VOICES := ["go", "comeon", "great", "excellent", "nice", "wow", "oh", "laugh"]
 const VOICE_GAP := 2.2        ## أقل فاصل بين هتافين بالثواني حتى لا تزعج
@@ -27,16 +24,12 @@ const VOICE_GAP := 2.2        ## أقل فاصل بين هتافين بالثو�
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_bus("SFX")
-	_ensure_bus("Music")
 	_ensure_bus("Voice")
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
 		add_child(p)
 		_players.append(p)
-	_music = AudioStreamPlayer.new()
-	_music.bus = "Music"
-	add_child(_music)
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = "Voice"
 	_voice.volume_db = 0.0
@@ -52,19 +45,11 @@ func _ensure_bus(bus_name: String) -> void:
 	AudioServer.set_bus_send(i, "Master")
 
 
-## زر "الأصوات": يشغّل أو يطفئ المؤثرات والهتافات والآهات معاً.
+## زر "الأصوات": يشغّل أو يطفئ المؤثرات والهتافات معاً.
 func set_enabled(on: bool) -> void:
 	sound_on = on
-	for bus in ["SFX", "Music", "Voice"]:
+	for bus in ["SFX", "Voice"]:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), not on)
-	if _music.stream == null:
-		var s: AudioStream = load(NASHEED)
-		if s is AudioStreamOggVorbis:
-			(s as AudioStreamOggVorbis).loop = true
-		_music.volume_db = -8.0
-		_music.stream = s
-	if on and _music.stream and not _music.playing:
-		_music.play()
 
 
 ## هتاف بشري قصير. chance احتمال التشغيل (لتنويع التكرار).

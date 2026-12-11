@@ -2,7 +2,7 @@
 
 ## 1. Requirements
 **Functional:** 3 worlds × 10 levels; gate levels 5 and 10; revive with a charge; store with 3 consumables;
-daily reward with a streak; English and Arabic; settings (quality, 60/120 fps, adaptive, sound, music,
+daily reward with a streak; English and Arabic; settings (quality, 60/120 fps, adaptive, sound,
 vibration, language); local save.
 **Non-functional:** 60 fps on mid-range phones (budget ≤ 250 draw calls on Medium); store flows that never
 lose or double-credit a purchase; no network needed to play; safe areas respected; all touch targets ≥ 48 dp

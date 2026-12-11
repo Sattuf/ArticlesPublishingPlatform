@@ -102,6 +102,22 @@ func _run() -> void:
 	main._start(0, 0)
 	await _fly(1.8, 0.3, 0.6)
 	await _snap("10_forest_day")
+	# لقطة قريبة لسلسلة الجواهر: أزرق، أخضر، بنفسجي، ذهبي، ثم الياقوت الأحمر.
+	var os: Array = world.orbs.groups[0]
+	var r := Vector3(-world.fwd().z, 0, world.fwd().x)
+	for k in Orbs.KINDS:
+		var o: Dictionary = os[k]
+		o.kind = k
+		o.alive = true
+		(o.node as Node3D).visible = true
+		(o.core as MeshInstance3D).mesh = world.orbs._ruby if k == Orbs.RUBY else world.orbs._gem
+		(o.core as MeshInstance3D).material_override = world.orbs._core_mats[k]
+		(o.halo as MeshInstance3D).material_override = world.orbs._halo_mats[k]
+		(o.node as Node3D).position = world.pos + world.fwd() * 16.0 + r * (k - 2) * 3.2 + Vector3(0, 1.5, 0)
+	world.time_scale = 0.0
+	await _wait(0.3)
+	await _snap("10b_gems")
+	world.time_scale = 1.0
 	await _perf("forest")
 	main._start(1, 2)
 	await _fly(1.5, 0.2, 0.4)

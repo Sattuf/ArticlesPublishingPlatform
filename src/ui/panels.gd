@@ -186,7 +186,7 @@ static func end_screen(parent: Control, r: Dictionary, cb: Dictionary) -> void:
 	elif r.charges > 0:
 		tip = T("END_TIP_RESCUE") % r.charges
 	else:
-		tip = T("END_TIP_CRYSTAL")
+		tip = T("END_TIP_RUBY")
 	v.add_child(UiKit.label(tip, 25, UiKit.SUB, false, true))
 
 	for g: Dictionary in r.gifts:

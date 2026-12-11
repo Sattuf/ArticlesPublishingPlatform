@@ -27,7 +27,7 @@ There is no server. All data lives on the device or inside the game.
   "skin": 0,
   "view": "tp",
   "last_world": 0,
-  "settings": {"quality": 1, "sound": true, "music": true, "vibration": true,
+  "settings": {"quality": 1, "sound": true, "vibration": true,
                "language": "en", "fps": 60, "adaptive": true},
   "daily":   {"last_claim": "2026-12-11", "streak": 0},
   "store":   {"tokens": ["<purchase tokens already credited>"], "pending": ["charges_15"]},

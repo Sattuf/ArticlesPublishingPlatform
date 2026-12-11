@@ -30,7 +30,7 @@ Casual mobile players (8+), phones from mid-range up. Arabic- and English-speaki
    Level, Store, Daily reward, Settings, Pause, Result, Revive.
 
 ## Nice to have (later)
-Rewarded ads, cloud save, leaderboards, real music and sound files, more worlds, server-side receipt checks.
+Rewarded ads, cloud save, leaderboards, more sound files, more worlds, server-side receipt checks.
 
 ## Out of scope
 Ads SDK, accounts, any backend server.
@@ -38,7 +38,7 @@ Ads SDK, accounts, any backend server.
 ## Decisions taken (defaults; change them if you disagree)
 | Topic | Default |
 |---|---|
-| Gate levels | Hard but **never impossible for free players**: free charges come from crystals, wins and the daily reward. Google Play allows paid progress, but "pay or stop" walls cause bad reviews and refunds. Charges are the intended key; buying is the fast way to get them. |
+| Gate levels | Hard but **never impossible for free players**: free charges come from red rubies, wins and the daily reward. Google Play allows paid progress, but "pay or stop" walls cause bad reviews and refunds. Charges are the intended key; buying is the fast way to get them. |
 | Prices | 5 charges ≈ $0.99 · 15 ≈ $1.99 · 40 ≈ $3.99 ("Best value"). Prices are set in Play Console; the game shows the localized price returned by Google. |
 | Product IDs | `charges_5`, `charges_15`, `charges_40` (these must match Play Console exactly). |
 | Daily reward | Day 1: 1, Day 2: 1, Day 3: 2, Day 4: 1, Day 5: 2, Day 6: 2, Day 7: 4 charges. |

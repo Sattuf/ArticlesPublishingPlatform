@@ -63,8 +63,18 @@ func refresh() -> void:
 
 	v.add_child(_vexpand(1.0))
 
+	# الشعار: الطائر فوق الغابة واللهب خلفه وسلسلة الجواهر.
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/icon_512.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(260, 260)
+	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(logo)
+
 	# العنوان
-	var title := UiKit.label(tr("APP_TITLE"), 104, UiKit.GOLD, true)
+	var title := UiKit.label(tr("APP_TITLE"), 96, UiKit.GOLD, true)
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
 	title.add_theme_constant_override("shadow_offset_y", 6)
 	title.add_theme_constant_override("shadow_outline_size", 10)

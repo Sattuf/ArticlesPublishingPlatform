@@ -20,8 +20,8 @@ SKINS_HINT,Unlocked by collecting stars,تُفتح كلما جمعت نجوما�
 SKIN_NEED,%d ★,%d ★
 HOWTO_TITLE,How to fly,طريقة الطيران
 HOWTO_1,"Drag left and right to turn, up to climb. Let go to glide down.",اسحب يميناً ويساراً للالتفاف، وللأعلى لترتفع. اترك الشاشة لتنزلق نزولاً.
-HOWTO_2,"Energy is your height limit. Blue orbs +7, gold +18.",الطاقة تحدد أقصى ارتفاع. الكرات الزرقاء +7، والذهبية +18.
-HOWTO_3,Monsters come out when you fly low. Tap Rescue to escape. Green crystals give charges.,الوحوش تخرج عندما تطير منخفضاً. اضغط «إنقاذ» لتنجو. البلّورات الخضراء تمنحك شحنات.
+HOWTO_2,"Energy is your height limit. Collect gem chains: green is worth more than blue, and purple more than both. Gold gives +18.","الطاقة تحدد أقصى ارتفاع. اجمع سلاسل الجواهر: الخضراء أغلى من الزرقاء، والبنفسجية أغلى منهما. الذهبية +18."
+HOWTO_3,"Monsters come out when you fly low. Tap Rescue to escape. The red ruby, the rarest gem, gives a charge.","الوحوش تخرج عندما تطير منخفضاً. اضغط «إنقاذ» لتنجو. الياقوت الأحمر — أغلى جوهرة — يمنحك شحنة."
 INTRO_DIST,Village %d m away,القرية على بُعد %d م
 INTRO_GO,Fly!,انطلق!
 INTRO_BEST,Best: %d,أفضل نتيجة: %d
@@ -94,13 +94,13 @@ END_FELL,You fell among the monsters,سقطت بين الوحوش
 END_WIN,You reached %s!,وصلت إلى %s!
 END_WIN_PERFECT,Perfect flight to %s!,وصلت إلى %s بامتياز!
 END_SCORE,Score,النقاط
-END_ORBS,Orbs,الكرات
+END_ORBS,Gems,الجواهر
 END_BEST,Best,الأفضل
 END_NEW_BEST,New best!,رقم قياسي جديد!
 END_GIFT_CHARGE,The villagers gave you a rescue charge. You now have %d.,أهل القرية أهدوك شحنة إنقاذ. لديك الآن %d.
-END_TIP_STAR,Stay above the peaks and collect more orbs for extra stars.,ابقَ فوق القمم واجمع كرات أكثر لتحصل على نجوم إضافية.
+END_TIP_STAR,Stay above the peaks and collect more gems for extra stars.,ابقَ فوق القمم واجمع جواهر أكثر لتحصل على نجوم إضافية.
 END_TIP_RESCUE,You have %d charges. Tap Rescue when you get close to the ground.,لديك %d شحنات. اضغط «إنقاذ» عندما تقترب من الأرض.
-END_TIP_CRYSTAL,Collect green crystals to earn rescue charges.,اجمع البلّورات الخضراء لتحصل على شحنات إنقاذ.
+END_TIP_RUBY,Catch the red rubies: each one is a rescue charge.,التقط الياقوت الأحمر: كل ياقوتة شحنة إنقاذ.
 END_TIP_GATE,Gate levels are tough. A few charges make them much easier.,مراحل البوابة صعبة. بعض الشحنات تجعلها أسهل بكثير.
 END_NEW_SKIN,New gift: %s,هدية جديدة: %s
 END_SKIN_HINT,Pick it in Wing colors,اختره من ألوان الجناحين
@@ -118,7 +118,7 @@ SET_FPS,Frame rate,معدّل الإطارات
 SET_FPS_HINT,120 fps needs a phone with a fast screen and uses more battery.,120 إطاراً تحتاج شاشة سريعة وتستهلك بطارية أكثر.
 SET_ADAPTIVE,Auto quality,جودة تلقائية
 SET_SOUND,Sound,الأصوات
-SET_SOUND_HINT,"Effects, cheers like ""Go go!"" and the background vocals.","المؤثرات والهتافات مثل ""يلا يلا!"" والآهات في الخلفية."
+SET_SOUND_HINT,"Sound effects and cheers like ""Go go!"".","المؤثرات الصوتية والهتافات مثل ""يلا يلا!""."
 SET_VIBRATION,Vibration,الاهتزاز
 SET_LANGUAGE,Language,اللغة
 SET_RESTORE,Restore purchases,استرجاع المشتريات

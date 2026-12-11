@@ -459,22 +459,23 @@ func _damage(amount: float, text: String, color: Color, hurt_amount: float) -> v
 ## تُستدعى من Orbs عند التقاط كرة.
 func on_orb(kind: int) -> void:
 	got += 1
-	if kind == Orbs.CRYSTAL:
-		SaveData.charges += 1
-		SaveData.save_game()
-		popup.emit(tr("POP_CHARGE"), UiKit.GREEN)
-		Sfx.play("crystal")
-		Sfx.voice("nice", 0.6)
-		Game.vibrate(30, 0.4)
-		return
 	var gold := kind == Orbs.GOLD
-	energy = minf(100.0, energy + (18.0 if gold else 7.0))
+	energy = minf(100.0, energy + Orbs.ENERGY[kind])
 	combo = combo + 1 if combo_t > 0.0 else 1
 	combo_t = 1.8
 	var mult := mini(5, 1 + combo / 4)
-	var pts := roundi((50.0 if gold else 10.0) * mult * (1.0 + speed / 38.0))
+	var pts := roundi(Orbs.POINTS[kind] * mult * (1.0 + speed / 38.0))
 	score += pts
-	popup.emit("+%d" % pts, Color("#ffe066") if gold else Color.WHITE)
+	if kind == Orbs.RUBY:
+		# الياقوت الأحمر: أغلى وأقوى جوهرة — شحنة إنقاذ ونقاط كثيرة.
+		SaveData.charges += 1
+		SaveData.save_game()
+		popup.emit(tr("POP_CHARGE") + "  +%d" % pts, Orbs.HALO[Orbs.RUBY].lightened(0.3))
+		Sfx.play("crystal")
+		Sfx.voice("wow", 0.8)
+		Game.vibrate(30, 0.4)
+		return
+	popup.emit("+%d" % pts, Color("#ffe066") if gold else Orbs.HALO[kind].lightened(0.55))
 	if gold:
 		Sfx.play("gold")
 		Sfx.voice("wow", 0.35)
